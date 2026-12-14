@@ -6,115 +6,51 @@
 <title>🌳 Forest Tycoon: Lumber Empire</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { 
-    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); 
-    color: #fff; font-family: 'Segoe UI', Arial, sans-serif; 
-    height: 100vh; overflow: hidden; touch-action: none;
-}
+html, body { background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: #fff; font-family: 'Segoe UI', Arial, sans-serif; height: 100vh; overflow: hidden; touch-action: none; }
 body { display: flex; flex-direction: column; padding: 8px; }
-
-#header {
-    text-align: center; padding: 8px;
-    background: rgba(0,0,0,0.4); border-radius: 12px; margin-bottom: 8px;
-    border: 1px solid #4a4a8a; flex-shrink: 0;
-}
+#header { text-align: center; padding: 8px; background: rgba(0,0,0,0.4); border-radius: 12px; margin-bottom: 8px; border: 1px solid #4a4a8a; flex-shrink: 0; }
 #header h1 { font-size: 16px; color: #ffd700; margin-bottom: 6px; }
 .resources { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 12px; }
 .resource { background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); }
 .resource b { color: #ffd700; }
-
+.planet-progress { height: 6px; background: rgba(0,0,0,0.4); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.planet-progress-fill { height: 100%; background: linear-gradient(90deg, #4CAF50, #ffd700); border-radius: 3px; transition: width 0.3s; }
 #main { display: flex; gap: 8px; flex: 1; min-height: 0; overflow: hidden; }
-
-#canvas-wrap {
-    position: relative; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 12px;
-    border: 1px solid #4a4a8a; flex: 1; min-width: 0;
-    display: flex; flex-direction: column;
-}
-canvas { 
-    border-radius: 8px; cursor: grab; 
-    background: radial-gradient(circle at 50% 50%, #90EE90, #2d5016);
-    flex: 1; width: 100%; height: 100%; display: block; min-height: 0;
-}
+#canvas-wrap { position: relative; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 12px; border: 1px solid #4a4a8a; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+canvas { border-radius: 8px; cursor: grab; background: radial-gradient(circle at 50% 50%, #90EE90, #2d5016); flex: 1; width: 100%; height: 100%; display: block; min-height: 0; }
 canvas.placing { cursor: crosshair; }
 canvas.dragging { cursor: grabbing; }
-
-#zoom-controls {
-    position: absolute; bottom: 16px; right: 16px;
-    display: flex; flex-direction: column; gap: 4px;
-}
-.zoom-btn {
-    width: 40px; height: 40px;
-    background: rgba(0,0,0,0.7); border: 2px solid #ffd700;
-    color: white; font-size: 20px; border-radius: 8px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    touch-action: manipulation;
-}
+#zoom-controls { position: absolute; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 4px; }
+.zoom-btn { width: 40px; height: 40px; background: rgba(0,0,0,0.7); border: 2px solid #ffd700; color: white; font-size: 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
 .zoom-btn:active { background: rgba(255,215,0,0.3); }
-
-#cancel-btn {
-    position: absolute; top: 16px; right: 16px;
-    width: 40px; height: 40px;
-    background: rgba(255,0,0,0.8); border: 2px solid #fff;
-    color: white; font-size: 22px; border-radius: 8px; cursor: pointer;
-    display: none; align-items: center; justify-content: center;
-    touch-action: manipulation;
-}
-#cancel-btn:active { background: rgba(255,0,0,1); }
+#cancel-btn { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; background: rgba(255,0,0,0.8); border: 2px solid #fff; color: white; font-size: 22px; border-radius: 8px; cursor: pointer; display: none; align-items: center; justify-content: center; touch-action: manipulation; }
 #cancel-btn.visible { display: flex; }
-
-#panel {
-    width: 320px; background: rgba(0,0,0,0.4); border-radius: 12px;
-    border: 1px solid #4a4a8a; padding: 10px;
-    display: flex; flex-direction: column; min-height: 0; flex-shrink: 0;
-}
+#panel { width: 320px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid #4a4a8a; padding: 10px; display: flex; flex-direction: column; min-height: 0; flex-shrink: 0; }
 .tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; flex-shrink: 0; }
-.tab {
-    flex: 1; min-width: 55px; padding: 8px 4px; background: rgba(255,255,255,0.1);
-    border: none; color: white; border-radius: 6px; cursor: pointer;
-    font-size: 11px; transition: 0.2s; touch-action: manipulation;
-}
+.tab { flex: 1; min-width: 50px; padding: 8px 4px; background: rgba(255,255,255,0.1); border: none; color: white; border-radius: 6px; cursor: pointer; font-size: 11px; transition: 0.2s; touch-action: manipulation; }
 .tab:active { background: rgba(255,255,255,0.2); }
 .tab.active { background: #ff9800; }
-
 .tab-content { display: none; overflow-y: auto; flex: 1; min-height: 0; padding-right: 4px; }
 .tab-content.active { display: block; }
-
-.building, .upgrade, .achievement {
-    background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px;
-    margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.15);
-}
-.building:active, .upgrade:active { border-color: #ffd700; }
+.building, .upgrade, .achievement { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.15); }
 .building-header { display: flex; justify-content: space-between; align-items: center; }
 .building-name { font-weight: bold; font-size: 13px; }
 .building-count { color: #90EE90; font-size: 11px; }
 .building-desc { font-size: 10px; color: #aaa; margin: 3px 0; }
-.buy-btn {
-    background: #4CAF50; color: white; border: none; padding: 10px 12px;
-    border-radius: 6px; cursor: pointer; font-size: 13px; width: 100%; margin-top: 4px;
-    touch-action: manipulation; min-height: 40px;
-}
+.buy-btn { background: #4CAF50; color: white; border: none; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; width: 100%; margin-top: 4px; touch-action: manipulation; min-height: 40px; }
 .buy-btn:active:not(:disabled) { background: #45a049; }
 .buy-btn:disabled { background: #555; cursor: not-allowed; opacity: 0.5; }
 .buy-btn.active { background: #ff9800; }
-
 .upgrade { display: flex; justify-content: space-between; align-items: center; }
 .upgrade-info { flex: 1; }
 .upgrade-name { font-weight: bold; font-size: 12px; }
 .upgrade-desc { font-size: 10px; color: #aaa; margin: 2px 0; }
 .upgrade-level { font-size: 10px; color: #90EE90; }
-.upgrade-btn {
-    background: #ff9800; padding: 8px 10px; font-size: 12px; margin: 0; min-width: 70px;
-    touch-action: manipulation; min-height: 40px;
-}
+.upgrade-btn { background: #ff9800; padding: 8px 10px; font-size: 12px; margin: 0; min-width: 70px; touch-action: manipulation; min-height: 40px; }
 .upgrade-btn:active:not(:disabled) { background: #e68900; }
 .upgrade-btn:disabled { background: #555; }
 .upgrade-btn.maxed { background: #9c27b0; }
-
-/* Карточка лесоруба */
-.worker-card {
-    background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px;
-    margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.15);
-}
+.worker-card { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.15); }
 .worker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .worker-name { font-weight: bold; font-size: 13px; color: #ffd700; }
 .worker-status { font-size: 10px; color: #aaa; }
@@ -122,42 +58,26 @@ canvas.dragging { cursor: grabbing; }
 .stat-bar-label { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
 .stat-bar { height: 6px; background: rgba(0,0,0,0.4); border-radius: 3px; overflow: hidden; margin-top: 2px; }
 .stat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
-.stamina-fill { background: linear-gradient(90deg, #ff4444, #ff9800, #4CAF50); }
-.happiness-fill { background: linear-gradient(90deg, #f44336, #ffeb3b, #4CAF50); }
-
+.fire-btn { background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 10px; margin-top: 4px; }
+.fire-btn:active { background: #d32f2f; }
 .achievement { display: flex; align-items: center; gap: 8px; opacity: 0.4; }
 .achievement.unlocked { opacity: 1; border-color: #ffd700; background: rgba(255,215,0,0.1); }
 .achievement-icon { font-size: 24px; }
 .achievement-info { flex: 1; }
 .achievement-name { font-weight: bold; font-size: 12px; }
 .achievement-desc { font-size: 10px; color: #aaa; }
-
-#event-bar {
-    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
-    background: rgba(255,152,0,0.95); color: white; padding: 8px 16px;
-    border-radius: 8px; font-weight: bold; z-index: 100;
-    display: none; animation: slideDown 0.3s;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    max-width: 90%; text-align: center; font-size: 13px;
-}
+.legacy-section { background: rgba(156,39,176,0.15); border: 1px solid #9c27b0; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+.legacy-title { color: #ce93d8; font-weight: bold; font-size: 12px; margin-bottom: 6px; text-align: center; }
+.legacy-locked { text-align: center; color: #aaa; font-size: 11px; padding: 20px; }
+#event-bar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,152,0,0.95); color: white; padding: 8px 16px; border-radius: 8px; font-weight: bold; z-index: 100; display: none; animation: slideDown 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.5); max-width: 90%; text-align: center; font-size: 13px; }
 @keyframes slideDown { from { top: -50px; } to { top: 10px; } }
-
-.prestige-btn {
-    background: linear-gradient(135deg, #9c27b0, #e91e63);
-    padding: 10px 16px; font-size: 13px; margin-top: 8px; width: 100%;
-}
+.prestige-btn { background: linear-gradient(135deg, #9c27b0, #e91e63); padding: 10px 16px; font-size: 13px; margin-top: 8px; width: 100%; }
 .stat-line { font-size: 11px; color: #aaa; margin: 3px 0; }
 .stat-line b { color: #fff; }
-
-#controls-hint {
-    text-align: center; margin-top: 6px; font-size: 10px;
-    color: #aaa; padding: 0 8px; flex-shrink: 0;
-}
-
+#controls-hint { text-align: center; margin-top: 6px; font-size: 10px; color: #aaa; padding: 0 8px; flex-shrink: 0; }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
 ::-webkit-scrollbar-thumb { background: #4a4a8a; border-radius: 3px; }
-
 @media (max-width: 700px) {
     #main { flex-direction: column; }
     #canvas-wrap { min-height: 300px; }
@@ -177,10 +97,11 @@ canvas.dragging { cursor: grabbing; }
     </div>
     <div style="margin-top:6px; font-size:10px; color:#aaa;">
         <b id="planet-name" style="color:#ffd700">Земля</b> | 
-        🌲<b id="trees-left">0</b>/<b id="trees-total">0</b> |
+        🪓<b id="trees-chopped">0</b>/<b id="trees-total">0</b> |
         💵<b id="income" style="color:#90EE90">$0/с</b> |
         🌾<b id="eco-income" style="color:#90EE90">0/с</b>
     </div>
+    <div class="planet-progress"><div class="planet-progress-fill" id="planet-progress"></div></div>
 </div>
 
 <div id="event-bar"></div>
@@ -198,37 +119,26 @@ canvas.dragging { cursor: grabbing; }
 
     <div id="panel">
         <div class="tabs">
-            <button class="tab active" data-tab="buildings">🏭 Здания</button>
-            <button class="tab" data-tab="workers">👷 Лесорубы</button>
+            <button class="tab active" data-tab="buildings">🏭</button>
+            <button class="tab" data-tab="workers">👷</button>
             <button class="tab" data-tab="upgrades">⚡</button>
-            <button class="tab" data-tab="prestige">🌟</button>
+            <button class="tab" data-tab="legacy">🌟</button>
+            <button class="tab" data-tab="prestige">♻️</button>
             <button class="tab" data-tab="achievements">🏆</button>
         </div>
 
         <div id="tab-buildings" class="tab-content active"></div>
         <div id="tab-workers" class="tab-content"></div>
         <div id="tab-upgrades" class="tab-content"></div>
+        <div id="tab-legacy" class="tab-content"></div>
         <div id="tab-prestige" class="tab-content"></div>
         <div id="tab-achievements" class="tab-content"></div>
     </div>
 </div>
 
 <script>
-// ============================================================
-//  ИМЕНА ЛЕСОРУБОВ
-// ============================================================
-const WORKER_NAMES = [
-    'Иван','Пётр','Алексей','Дмитрий','Сергей','Николай','Андрей','Михаил',
-    'Василий','Фёдор','Борис','Григорий','Тимофей','Степан','Егор','Матвей',
-    'Артём','Даниил','Кирилл','Максим','Олег','Виктор','Павел','Роман',
-    'Александр','Владимир','Константин','Илья','Антон','Геннадий','Леонид',
-    'Аркадий','Семён','Тарас','Кузьма','Прохор','Савелий','Ефим','Захар',
-    'Назар','Демьян','Фома','Платон','Тихон','Евсей','Лазарь','Мирон'
-];
+const WORKER_NAMES = ['Иван','Пётр','Алексей','Дмитрий','Сергей','Николай','Андрей','Михаил','Василий','Фёдор','Борис','Григорий','Тимофей','Степан','Егор','Матвей','Артём','Даниил','Кирилл','Максим','Олег','Виктор','Павел','Роман','Александр','Владимир','Константин','Илья','Антон','Геннадий','Леонид','Аркадий','Семён','Тарас','Кузьма','Прохор','Савелий','Ефим','Захар','Назар','Демьян','Фома','Платон','Тихон','Евсей','Лазарь','Мирон'];
 
-// ============================================================
-//  КОНФИГУРАЦИЯ
-// ============================================================
 const BIOMES = [
     { name: 'Земля 🌍', treeEmoji: '🌲', mult: 1, bgColor: '#90EE90' },
     { name: 'Тропики 🌴', treeEmoji: '🌴', mult: 1.5, bgColor: '#7CFC00' },
@@ -240,7 +150,7 @@ const BIOMES = [
 const UPGRADES = {
     chopSpeed: { name: '🪓 Острые топоры', desc: 'Время рубки -200 мс', level: 0, maxLevel: 14, baseCost: 100, costMult: 1.5, effect: 200 },
     walkSpeed: { name: '👟 Быстрые ноги', desc: 'Скорость ходьбы +0.2', level: 0, maxLevel: 25, baseCost: 80, costMult: 1.4, effect: 0.2 },
-    logPrice: { name: '💰 Дорогой лес', desc: 'Цена бревна +$5', level: 0, maxLevel: 30, baseCost: 150, costMult: 1.5, effect: 5 },
+    logPrice: { name: '💰 Дорогой лес', desc: 'Цена бревна +$8', level: 0, maxLevel: 30, baseCost: 150, costMult: 1.5, effect: 8 },
     workerDiscount: { name: '👷 Дешёвая рабочая сила', desc: 'Цена лесоруба -8%', level: 0, maxLevel: 10, baseCost: 200, costMult: 1.8, effect: 0.08 },
     houseDiscount: { name: '🏠 Дешёвое строительство', desc: 'Цена дома -8%', level: 0, maxLevel: 10, baseCost: 300, costMult: 1.8, effect: 0.08 },
     ecoYield: { name: '🐄 Продуктивность фермы', desc: 'Фермы дают +0.05 эко/с', level: 0, maxLevel: 20, baseCost: 500, costMult: 1.6, effect: 0.05 },
@@ -248,11 +158,21 @@ const UPGRADES = {
     happinessBoost: { name: '🍺 Крепкое пиво', desc: 'Бар +2 счастья/с', level: 0, maxLevel: 10, baseCost: 600, costMult: 1.7, effect: 2 }
 };
 
+// ПРЕСТИЖ-УЛУЧШЕНИЯ (бесконечные, с мягким потолком)
+const LEGACY_UPGRADES = {
+    cosmicMotivation: { name: '✨ Космическая мотивация', desc: '+1% счастья/с всем лесорубам', baseEffect: 1, baseCost: 1000, costMult: 1.4, effectDecay: 0.15 },
+    ancestorWisdom: { name: '📜 Мудрость предков', desc: '+0.5% скорости рубки', baseEffect: 0.5, baseCost: 1500, costMult: 1.45, effectDecay: 0.15 },
+    greenAura: { name: '🌿 Зелёная аура', desc: '+0.1 эко/с (пассивно)', baseEffect: 0.1, baseCost: 2000, costMult: 1.5, effectDecay: 0.15 },
+    forestBargain: { name: '🤝 Договор с лесом', desc: '-0.5% ко всем ценам', baseEffect: 0.5, baseCost: 2500, costMult: 1.5, effectDecay: 0.15 },
+    ironWill: { name: '💪 Железная воля', desc: '+2 к макс. стамине', baseEffect: 2, baseCost: 1200, costMult: 1.4, effectDecay: 0.15 }
+};
+
 const ACHIEVEMENTS = [
     { id: 'first_house', name: 'Строитель', desc: 'Построй первый дом', icon: '🏠', check: s => s.houses.length >= 1 },
     { id: 'first_worker', name: 'Работодатель', desc: 'Первый лесоруб нанят', icon: '👷', check: s => s.workers.length >= 1 },
     { id: 'first_farm', name: 'Фермер', desc: 'Построй первую ферму', icon: '🏚️', check: s => s.treeFarms.length >= 1 },
     { id: 'first_bar', name: 'Пивовар', desc: 'Открой первый бар', icon: '🍺', check: s => s.bars.length >= 1 },
+    { id: 'first_legacy', name: 'Наследник', desc: 'Купи первое наследие', icon: '🌟', check: s => Object.values(s.legacy || {}).some(v => v > 0) },
     { id: 'wood_100', name: 'Лесоруб', desc: 'Сруби 100 деревьев', icon: '🪓', check: s => s.totalWood >= 100 },
     { id: 'wood_1000', name: 'Вальдмейстер', desc: 'Сруби 1000 деревьев', icon: '🌲', check: s => s.totalWood >= 1000 },
     { id: 'wood_10000', name: 'Лесной барон', desc: 'Сруби 10000 деревьев', icon: '👑', check: s => s.totalWood >= 10000 },
@@ -260,44 +180,41 @@ const ACHIEVEMENTS = [
     { id: 'mega_rich', name: 'Магнат', desc: 'Накопи $1,000,000', icon: '🤑', check: s => s.money >= 1000000 },
     { id: 'eco_100', name: 'Защитник природы', desc: 'Накопи 100 Эко-очков', icon: '🌿', check: s => s.ecoPoints >= 100 },
     { id: 'eco_1000', name: 'Хранитель леса', desc: 'Накопи 1000 Эко-очков', icon: '🌳', check: s => s.ecoPoints >= 1000 },
-    { id: 'prestige_1', name: 'Перерождение', desc: 'Соверши первый престиж', icon: '🌟', check: s => s.prestigeCount >= 1 },
+    { id: 'prestige_1', name: 'Перерождение', desc: 'Соверши первый престиж', icon: '♻️', check: s => s.prestigeCount >= 1 },
+    { id: 'prestige_5', name: 'Вечный странник', desc: '5 престижей', icon: '🌌', check: s => s.prestigeCount >= 5 },
     { id: 'planet_2', name: 'Путешественник', desc: 'Доберись до 2-й планеты', icon: '🌍', check: s => s.planet >= 1 },
     { id: 'planet_5', name: 'Космический магнат', desc: 'Доберись до 5-й планеты', icon: '🚀', check: s => s.planet >= 4 },
-    { id: 'workers_10', name: 'Бригадир', desc: '10 лесорубов в бригаде', icon: '👥', check: s => s.workers.length >= 10 },
-    { id: 'workers_50', name: 'Профсоюз', desc: '50 лесорубов в профсоюзе', icon: '🏭', check: s => s.workers.length >= 50 },
-    { id: 'houses_5', name: 'Архитектор', desc: 'Построй 5 домов', icon: '🏘️', check: s => s.houses.length >= 5 },
-    { id: 'farms_10', name: 'Зелёная империя', desc: 'Построй 10 ферм', icon: '🌻', check: s => s.treeFarms.length >= 10 },
-    { id: 'bars_5', name: 'Сеть баров', desc: 'Открой 5 баров', icon: '🍻', check: s => s.bars.length >= 5 }
+    { id: 'workers_10', name: 'Бригадир', desc: '10 лесорубов', icon: '👥', check: s => s.workers.length >= 10 },
+    { id: 'workers_50', name: 'Профсоюз', desc: '50 лесорубов', icon: '🏭', check: s => s.workers.length >= 50 },
+    { id: 'houses_5', name: 'Архитектор', desc: '5 домов', icon: '🏘️', check: s => s.houses.length >= 5 },
+    { id: 'farms_10', name: 'Зелёная империя', desc: '10 ферм', icon: '🌻', check: s => s.treeFarms.length >= 10 },
+    { id: 'bars_5', name: 'Сеть баров', desc: '5 баров', icon: '🍻', check: s => s.bars.length >= 5 },
+    { id: 'speed_chopper', name: 'Молниеносный', desc: '50 деревьев за минуту', icon: '⚡', check: s => s.recentChops >= 50 }
 ];
 
 const EVENTS = [
     { name: '🔥 Пожар!', desc: 'Потеряно 20% денег', effect: s => { s.money *= 0.8; }, color: '#ff4444' },
     { name: '🦫 Бобры!', desc: '+50% к цене бревна на 30 сек', effect: s => { s.eventBonus.wood = 1.5; setTimeout(() => s.eventBonus.wood = 1, 30000); }, color: '#ff9800' },
     { name: '✨ Золотое дерево!', desc: '+$500', effect: s => { s.money += 500; }, color: '#ffd700' },
-    { name: '🌧️ Дождь', desc: 'Деревья растут быстрее', effect: s => { s.eventBonus.treeRegen = 2; setTimeout(() => s.eventBonus.treeRegen = 1, 20000); }, color: '#2196F3' },
+    { name: '🌪️ Шторм', desc: 'Лесорубы быстрее на 20 сек', effect: s => { s.eventBonus.speed = 1.5; setTimeout(() => s.eventBonus.speed = 1, 20000); }, color: '#2196F3' },
     { name: '📈 Бум рынка!', desc: 'Цена бревна x3 на 20 сек', effect: s => { s.eventBonus.price = 3; setTimeout(() => s.eventBonus.price = 1, 20000); }, color: '#4CAF50' },
     { name: '🎁 Инвестор', desc: '+$1000', effect: s => { s.money += 1000; }, color: '#9c27b0' },
     { name: '🐄 Коровий бум!', desc: '+50 эко', effect: s => { s.ecoPoints += 50; }, color: '#4CAF50' },
-    { name: '🍺 Бесплатное пиво!', desc: 'Все лесорубы счастливы!', effect: s => { s.workers.forEach(w => w.happiness = Math.min(100, w.happiness + 30)); }, color: '#ff9800' }
+    { name: '🍺 Бесплатное пиво!', desc: 'Все счастливы!', effect: s => { s.workers.forEach(w => w.happiness = Math.min(100, w.happiness + 30)); }, color: '#ff9800' }
 ];
 
-// ============================================================
-//  СОСТОЯНИЕ ИГРЫ
-// ============================================================
 const DEFAULT_STATE = {
     money: 250, ecoPoints: 0, houses: [], treeFarms: [], bars: [], trees: [], workers: [],
     planet: 0, maxTrees: 50, treesChoppedThisPlanet: 0, totalWood: 0,
     prestigeCount: 0, prestigeMultiplier: 1, workerCount: 0, houseCount: 0, farmCount: 0, barCount: 0,
     upgrades: { chopSpeed: 0, walkSpeed: 0, logPrice: 0, workerDiscount: 0, houseDiscount: 0, ecoYield: 0, staminaRegen: 0, happinessBoost: 0 },
-    achievements: [], eventBonus: { wood: 1, price: 1, treeRegen: 1 },
-    lastSave: Date.now(), lastTick: performance.now(), usedNames: []
+    legacy: { cosmicMotivation: 0, ancestorWisdom: 0, greenAura: 0, forestBargain: 0, ironWill: 0 },
+    achievements: [], eventBonus: { wood: 1, price: 1, speed: 1 },
+    lastSave: Date.now(), lastTick: performance.now(), usedNames: [],
+    recentChops: 0, recentChopsTimer: 0
 };
 
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-
-// ============================================================
-//  ZOOM И КАМЕРА
-// ============================================================
 let zoom = 1, cameraX = 0, cameraY = 0;
 let isDragging = false, dragStartX = 0, dragStartY = 0, cameraStartX = 0, cameraStartY = 0;
 let lastTouchDist = 0, touchStartTime = 0, touchMoved = false;
@@ -308,14 +225,8 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 function getCanvasCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const canvasX = (clientX - rect.left) * scaleX;
-    const canvasY = (clientY - rect.top) * scaleY;
-    return {
-        x: (canvasX - canvas.width / 2) / zoom + cameraX,
-        y: (canvasY - canvas.height / 2) / zoom + cameraY
-    };
+    const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+    return { x: ((clientX - rect.left) * scaleX - canvas.width / 2) / zoom + cameraX, y: ((clientY - rect.top) * scaleY - canvas.height / 2) / zoom + cameraY };
 }
 
 canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
@@ -324,145 +235,90 @@ canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
 
 function handleTouchStart(e) {
     e.preventDefault(); touchMoved = false; touchStartTime = Date.now();
-    if (e.touches.length === 2) {
-        isDragging = false;
-        lastTouchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    } else if (e.touches.length === 1) {
-        if (placingHouse || placingFarm || placingBar) { isDragging = false; }
-        else {
-            isDragging = true;
-            dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
-            cameraStartX = cameraX; cameraStartY = cameraY;
-            canvas.classList.add('dragging');
-        }
+    if (e.touches.length === 2) { isDragging = false; lastTouchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+    else if (e.touches.length === 1) {
+        if (placingHouse || placingFarm || placingBar) isDragging = false;
+        else { isDragging = true; dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY; cameraStartX = cameraX; cameraStartY = cameraY; canvas.classList.add('dragging'); }
     }
 }
-
 function handleTouchMove(e) {
     e.preventDefault();
-    if (e.touches.length === 2) {
-        isDragging = false;
-        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        zoom = Math.max(0.3, Math.min(3, zoom * (dist / lastTouchDist)));
-        lastTouchDist = dist; touchMoved = true;
-    } else if (e.touches.length === 1 && isDragging) {
-        const dx = e.touches[0].clientX - dragStartX, dy = e.touches[0].clientY - dragStartY;
-        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-            touchMoved = true;
-            cameraX = cameraStartX + dx / zoom; cameraY = cameraStartY + dy / zoom;
-        }
-    }
+    if (e.touches.length === 2) { isDragging = false; const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); zoom = Math.max(0.3, Math.min(3, zoom * (dist / lastTouchDist))); lastTouchDist = dist; touchMoved = true; }
+    else if (e.touches.length === 1 && isDragging) { const dx = e.touches[0].clientX - dragStartX, dy = e.touches[0].clientY - dragStartY; if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { touchMoved = true; cameraX = cameraStartX + dx / zoom; cameraY = cameraStartY + dy / zoom; } }
 }
-
-function handleTouchEnd(e) {
-    e.preventDefault();
-    if (!touchMoved && Date.now() - touchStartTime < 300 && e.changedTouches.length === 1) {
-        const t = e.changedTouches[0];
-        if (placingHouse || placingFarm || placingBar) handlePlacement(t.clientX, t.clientY);
-    }
-    isDragging = false; canvas.classList.remove('dragging');
-}
+function handleTouchEnd(e) { e.preventDefault(); if (!touchMoved && Date.now() - touchStartTime < 300 && e.changedTouches.length === 1) { const t = e.changedTouches[0]; if (placingHouse || placingFarm || placingBar) handlePlacement(t.clientX, t.clientY); } isDragging = false; canvas.classList.remove('dragging'); }
 
 function handlePlacement(clientX, clientY) {
     const { x: clickX, y: clickY } = getCanvasCoords(clientX, clientY);
-    
     if (placingHouse) {
         if (state.houses.some(h => Math.hypot(clickX - h.x, clickY - h.y) < 60)) { showEvent('Слишком близко!'); return; }
         const cost = getHouseCost();
-        if (state.money >= cost) {
-            state.money -= cost; state.houseCount++;
-            state.houses.push({ x: clickX, y: clickY, logs: 0 });
-            placingHouse = false; canvas.classList.remove('placing');
-            document.getElementById('cancel-btn').classList.remove('visible');
-            showEvent('🏠 Дом построен!', '#4CAF50'); updateUI();
-        }
+        if (state.money >= cost) { state.money -= cost; state.houseCount++; state.houses.push({ x: clickX, y: clickY, logs: 0 }); placingHouse = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); showEvent('🏠 Дом построен!', '#4CAF50'); updateUI(); }
     } else if (placingFarm) {
         if (state.treeFarms.some(f => Math.hypot(clickX - f.x, clickY - f.y) < 60)) { showEvent('Слишком близко!'); return; }
         const cost = getFarmCost();
-        if (state.money >= cost) {
-            state.money -= cost; state.farmCount++;
-            const farm = { x: clickX, y: clickY, cows: [] };
-            for (let i = 0; i < 2; i++) farm.cows.push({ x: clickX + (Math.random()-0.5)*60, y: clickY + (Math.random()-0.5)*60, angle: Math.random()*Math.PI*2, speed: 0.3+Math.random()*0.3 });
-            state.treeFarms.push(farm);
-            placingFarm = false; canvas.classList.remove('placing');
-            document.getElementById('cancel-btn').classList.remove('visible');
-            showEvent('🏚️ Ферма построена! 🐄', '#4CAF50'); updateUI();
-        }
+        if (state.money >= cost) { state.money -= cost; state.farmCount++; const farm = { x: clickX, y: clickY, cows: [] }; for (let i = 0; i < 2; i++) farm.cows.push({ x: clickX + (Math.random()-0.5)*60, y: clickY + (Math.random()-0.5)*60, angle: Math.random()*Math.PI*2, speed: 0.3+Math.random()*0.3 }); state.treeFarms.push(farm); placingFarm = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); showEvent('🏚️ Ферма! 🐄', '#4CAF50'); updateUI(); }
     } else if (placingBar) {
         if (state.bars.some(b => Math.hypot(clickX - b.x, clickY - b.y) < 60)) { showEvent('Слишком близко!'); return; }
         const cost = getBarCost();
-        if (state.money >= cost) {
-            state.money -= cost; state.barCount++;
-            state.bars.push({ x: clickX, y: clickY, customers: 0 });
-            placingBar = false; canvas.classList.remove('placing');
-            document.getElementById('cancel-btn').classList.remove('visible');
-            showEvent('🍺 Бар открыт!', '#ff9800'); updateUI();
-        }
+        if (state.money >= cost) { state.money -= cost; state.barCount++; state.bars.push({ x: clickX, y: clickY, customers: 0 }); placingBar = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); showEvent('🍺 Бар!', '#ff9800'); updateUI(); }
     }
 }
 
 canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.3, Math.min(3, zoom * (e.deltaY > 0 ? 0.9 : 1.1))); });
-canvas.addEventListener('mousedown', e => {
-    if (e.button === 2) return;
-    if (placingHouse || placingFarm || placingBar) handlePlacement(e.clientX, e.clientY);
-    else { isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY; cameraStartX = cameraX; cameraStartY = cameraY; canvas.classList.add('dragging'); }
-});
+canvas.addEventListener('mousedown', e => { if (e.button === 2) return; if (placingHouse || placingFarm || placingBar) handlePlacement(e.clientX, e.clientY); else { isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY; cameraStartX = cameraX; cameraStartY = cameraY; canvas.classList.add('dragging'); } });
 canvas.addEventListener('mousemove', e => { if (isDragging) { cameraX = cameraStartX + (e.clientX - dragStartX) / zoom; cameraY = cameraStartY + (e.clientY - dragStartY) / zoom; } });
 canvas.addEventListener('mouseup', () => { isDragging = false; canvas.classList.remove('dragging'); });
 
 function zoomIn() { zoom = Math.min(3, zoom * 1.2); }
 function zoomOut() { zoom = Math.max(0.3, zoom / 1.2); }
 
-// ============================================================
-//  УТИЛИТЫ
-// ============================================================
-function formatNum(n) {
-    if (n === undefined || n === null || isNaN(n)) return '0';
-    if (n < 1000) return Math.floor(n).toString();
-    if (n < 1e6) return (n/1e3).toFixed(1) + 'K';
-    if (n < 1e9) return (n/1e6).toFixed(2) + 'M';
-    if (n < 1e12) return (n/1e9).toFixed(2) + 'B';
-    return (n/1e12).toFixed(2) + 'T';
-}
+function formatNum(n) { if (n === undefined || n === null || isNaN(n)) return '0'; if (n < 1000) return Math.floor(n).toString(); if (n < 1e6) return (n/1e3).toFixed(1) + 'K'; if (n < 1e9) return (n/1e6).toFixed(2) + 'M'; if (n < 1e12) return (n/1e9).toFixed(2) + 'B'; return (n/1e12).toFixed(2) + 'T'; }
 
 function getChopTime() { return Math.max(300, 3000 - (state.upgrades.chopSpeed || 0) * 200); }
 function getWalkSpeed() { return 2.5 + (state.upgrades.walkSpeed || 0) * 0.2; }
-function getLogPrice() { return (30 + (state.upgrades.logPrice || 0) * 5) * state.eventBonus.price; }
-function getWorkerCost() { const d = Math.max(0.3, 1 - (state.upgrades.workerDiscount || 0) * 0.08); return Math.floor(50 * Math.pow(1.4, state.workerCount || 0) * d); }
-function getHouseCost() { const d = Math.max(0.3, 1 - (state.upgrades.houseDiscount || 0) * 0.08); return Math.floor(200 * Math.pow(1.5, state.houseCount || 0) * d); }
-function getFarmCost() { return Math.floor(1000 * Math.pow(1.6, state.farmCount || 0)); }
-function getBarCost() { return Math.floor(2000 * Math.pow(1.7, state.barCount || 0)); }
+function getLogPrice() { return (40 + (state.upgrades.logPrice || 0) * 8) * state.eventBonus.price; }
+function getWorkerCost() { const d = Math.max(0.3, 1 - (state.upgrades.workerDiscount || 0) * 0.08); const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(50 * Math.pow(1.25, state.workerCount || 0) * d * legacyDiscount); }
+function getHouseCost() { const d = Math.max(0.3, 1 - (state.upgrades.houseDiscount || 0) * 0.08); const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(200 * Math.pow(1.35, state.houseCount || 0) * d * legacyDiscount); }
+function getFarmCost() { const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(1000 * Math.pow(1.45, state.farmCount || 0) * legacyDiscount); }
+function getBarCost() { const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(2000 * Math.pow(1.5, state.barCount || 0) * legacyDiscount); }
 function getUpgradeCost(key) { const u = UPGRADES[key]; return Math.floor(u.baseCost * Math.pow(u.costMult, state.upgrades[key] || 0)); }
-function getFarmEcoPerSec() { return 0.1 + (state.upgrades.ecoYield || 0) * 0.05; }
+function getFarmEcoPerSec() { return 0.1 + (state.upgrades.ecoYield || 0) * 0.05 + (getLegacyEffect('greenAura') || 0); }
 function getStaminaRegen() { return 5 + (state.upgrades.staminaRegen || 0) * 3; }
 function getHappinessBoost() { return 3 + (state.upgrades.happinessBoost || 0) * 2; }
+function getMaxStamina() { return 100 + (getLegacyEffect('ironWill') || 0); }
+function getPrestigeMultiplier(ecoPoints) { return 1 + Math.log10(ecoPoints / 100 + 1) * 0.2; }
 
-function getPrestigeMultiplier(ecoPoints) { return 1 + Math.log10(ecoPoints / 100 + 1) * 0.15; }
+// ФОРМУЛА МЯГКОГО ПОТОЛКА для престиж-улучшений
+function getLegacyEffect(key) {
+    const u = LEGACY_UPGRADES[key];
+    const level = state.legacy[key] || 0;
+    if (level === 0) return 0;
+    return u.baseEffect * level / (1 + level * u.effectDecay);
+}
+
+function getLegacyCost(key) {
+    const u = LEGACY_UPGRADES[key];
+    const level = state.legacy[key] || 0;
+    return Math.floor(u.baseCost * Math.pow(u.costMult, level));
+}
+
+function getLegacyEffectNext(key) {
+    const u = LEGACY_UPGRADES[key];
+    const level = (state.legacy[key] || 0) + 1;
+    const current = getLegacyEffect(key);
+    const next = u.baseEffect * level / (1 + level * u.effectDecay);
+    return next - current;
+}
 
 function getWorkerName() {
-    // Ищем неиспользованное имя
-    for (const name of WORKER_NAMES) {
-        if (!state.usedNames.includes(name)) {
-            state.usedNames.push(name);
-            return name;
-        }
-    }
-    // Если все имена заняты — добавляем номер
-    const num = state.usedNames.length - WORKER_NAMES.length + 1;
-    const name = `Работяга #${num}`;
-    state.usedNames.push(name);
-    return name;
+    for (const name of WORKER_NAMES) { if (!state.usedNames.includes(name)) { state.usedNames.push(name); return name; } }
+    const num = state.usedNames.length - WORKER_NAMES.length + 1; const name = `Работяга #${num}`; state.usedNames.push(name); return name;
 }
 
 function createWorker() {
-    const home = state.houses[Math.floor(Math.random() * state.houses.length)];
-    return {
-        name: getWorkerName(),
-        x: home.x, y: home.y, home: home, target: null,
-        state: 'idle', chopProgress: 0, carryingLog: false,
-        stamina: 100, happiness: 80, totalChopped: 0,
-        barTarget: null
-    };
+    const home = state.houses[Math.floor(Math.random() * state.houses.length)] || { x: 0, y: 0 };
+    return { name: getWorkerName(), x: home.x, y: home.y, home: home, target: null, state: 'idle', chopProgress: 0, carryingLog: false, stamina: 100, happiness: 80, totalChopped: 0, barTarget: null };
 }
 
 function normalizeState() {
@@ -473,6 +329,8 @@ function normalizeState() {
     if (!Array.isArray(state.workers)) state.workers = [];
     if (!Array.isArray(state.achievements)) state.achievements = [];
     if (!Array.isArray(state.usedNames)) state.usedNames = [];
+    if (!state.legacy || typeof state.legacy !== 'object') state.legacy = {};
+    for (const key in LEGACY_UPGRADES) { if (typeof state.legacy[key] !== 'number' || isNaN(state.legacy[key])) state.legacy[key] = 0; }
     
     if (typeof state.money !== 'number' || isNaN(state.money)) state.money = 250;
     if (typeof state.ecoPoints !== 'number' || isNaN(state.ecoPoints)) state.ecoPoints = 0;
@@ -486,121 +344,55 @@ function normalizeState() {
     if (typeof state.farmCount !== 'number') state.farmCount = state.treeFarms.length;
     if (typeof state.barCount !== 'number') state.barCount = state.bars.length;
     if (typeof state.prestigeCount !== 'number') state.prestigeCount = 0;
+    if (typeof state.recentChops !== 'number') state.recentChops = 0;
+    if (typeof state.recentChopsTimer !== 'number') state.recentChopsTimer = 0;
     
     if (!state.upgrades || typeof state.upgrades !== 'object') state.upgrades = {};
-    for (const key in UPGRADES) {
-        if (typeof state.upgrades[key] !== 'number' || isNaN(state.upgrades[key])) state.upgrades[key] = 0;
-    }
-    if (!state.eventBonus || typeof state.eventBonus !== 'object') state.eventBonus = { wood: 1, price: 1, treeRegen: 1 };
+    for (const key in UPGRADES) { if (typeof state.upgrades[key] !== 'number' || isNaN(state.upgrades[key])) state.upgrades[key] = 0; }
+    if (!state.eventBonus || typeof state.eventBonus !== 'object') state.eventBonus = { wood: 1, price: 1, speed: 1 };
     if (typeof state.eventBonus.wood !== 'number') state.eventBonus.wood = 1;
     if (typeof state.eventBonus.price !== 'number') state.eventBonus.price = 1;
-    if (typeof state.eventBonus.treeRegen !== 'number') state.eventBonus.treeRegen = 1;
+    if (typeof state.eventBonus.speed !== 'number') state.eventBonus.speed = 1;
     
     if (state.houses.length === 0) { state.houses.push({ x: 0, y: 0, logs: 0 }); state.houseCount = Math.max(state.houseCount, 1); }
-    if (state.workers.length === 0) {
-        const w = createWorker();
-        w.name = 'Иван'; // Первый всегда Иван
-        if (!state.usedNames.includes('Иван')) state.usedNames.push('Иван');
-        state.workers.push(w);
-        state.workerCount = Math.max(state.workerCount, 1);
-    }
+    if (state.workers.length === 0) { const w = createWorker(); w.name = 'Иван'; if (!state.usedNames.includes('Иван')) state.usedNames.push('Иван'); state.workers.push(w); state.workerCount = Math.max(state.workerCount, 1); }
     
-    // Восстанавливаем коров
-    state.treeFarms.forEach(f => {
-        if (!f.cows || f.cows.length === 0) {
-            f.cows = [];
-            for (let i = 0; i < 2; i++) f.cows.push({ x: f.x + (Math.random()-0.5)*60, y: f.y + (Math.random()-0.5)*60, angle: Math.random()*Math.PI*2, speed: 0.3+Math.random()*0.3 });
-        }
-    });
+    state.treeFarms.forEach(f => { if (!f.cows || f.cows.length === 0) { f.cows = []; for (let i = 0; i < 2; i++) f.cows.push({ x: f.x + (Math.random()-0.5)*60, y: f.y + (Math.random()-0.5)*60, angle: Math.random()*Math.PI*2, speed: 0.3+Math.random()*0.3 }); } });
     
-    // Гарантируем поля у лесорубов
+    const maxStam = getMaxStamina();
     state.workers.forEach(w => {
-        if (typeof w.stamina !== 'number') w.stamina = 100;
-        if (typeof w.happiness !== 'number') w.happiness = 80;
+        if (typeof w.stamina !== 'number' || isNaN(w.stamina)) w.stamina = 50;
+        if (typeof w.happiness !== 'number' || isNaN(w.happiness)) w.happiness = 80;
         if (typeof w.totalChopped !== 'number') w.totalChopped = 0;
         if (!w.name) w.name = getWorkerName();
+        if (!w.home || !state.houses.includes(w.home)) w.home = state.houses[0];
+        // ИСПРАВЛЕНИЕ БАГА: ограничиваем стамину и счастье
+        w.stamina = Math.max(0, Math.min(maxStam, w.stamina));
+        w.happiness = Math.max(0, Math.min(100, w.happiness));
     });
     
     if (state.farmCount !== state.treeFarms.length) state.farmCount = state.treeFarms.length;
     if (state.barCount !== state.bars.length) state.barCount = state.bars.length;
 }
 
-function generateTrees() {
-    state.trees = [];
-    const biome = BIOMES[state.planet];
-    const worldSize = 2000 + state.planet * 500;
-    for (let i = 0; i < state.maxTrees; i++) {
-        let x, y, attempts = 0, ok;
-        do { x = Math.random() * worldSize - worldSize / 2; y = Math.random() * worldSize - worldSize / 2; ok = Math.hypot(x, y) < worldSize / 2 - 50; attempts++; } while (!ok && attempts < 30);
-        state.trees.push({ x, y, health: 100, maxHealth: 100, emoji: biome.treeEmoji });
-    }
-}
+function generateTrees() { state.trees = []; const biome = BIOMES[state.planet]; const worldSize = 2000 + state.planet * 500; for (let i = 0; i < state.maxTrees; i++) { let x, y, attempts = 0, ok; do { x = Math.random() * worldSize - worldSize / 2; y = Math.random() * worldSize - worldSize / 2; ok = Math.hypot(x, y) < worldSize / 2 - 50; attempts++; } while (!ok && attempts < 30); state.trees.push({ x, y, health: 100, maxHealth: 100, emoji: biome.treeEmoji }); } }
 
 let placingHouse = false, placingFarm = false, placingBar = false;
 
-function toggleHouseMode() {
-    if (state.money < getHouseCost()) { showEvent('Недостаточно денег!'); return; }
-    placingHouse = !placingHouse; placingFarm = placingBar = false;
-    canvas.classList.toggle('placing', placingHouse);
-    document.getElementById('houseBtn').classList.toggle('active', placingHouse);
-    document.getElementById('farmBtn').classList.remove('active');
-    document.getElementById('barBtn').classList.remove('active');
-    document.getElementById('cancel-btn').classList.toggle('visible', placingHouse);
-}
-function toggleFarmMode() {
-    if (state.money < getFarmCost()) { showEvent('Недостаточно денег!'); return; }
-    placingFarm = !placingFarm; placingHouse = placingBar = false;
-    canvas.classList.toggle('placing', placingFarm);
-    document.getElementById('farmBtn').classList.toggle('active', placingFarm);
-    document.getElementById('houseBtn').classList.remove('active');
-    document.getElementById('barBtn').classList.remove('active');
-    document.getElementById('cancel-btn').classList.toggle('visible', placingFarm);
-}
-function toggleBarMode() {
-    if (state.money < getBarCost()) { showEvent('Недостаточно денег!'); return; }
-    placingBar = !placingBar; placingHouse = placingFarm = false;
-    canvas.classList.toggle('placing', placingBar);
-    document.getElementById('barBtn').classList.toggle('active', placingBar);
-    document.getElementById('houseBtn').classList.remove('active');
-    document.getElementById('farmBtn').classList.remove('active');
-    document.getElementById('cancel-btn').classList.toggle('visible', placingBar);
-}
-function cancelPlacement() {
-    placingHouse = placingFarm = placingBar = false;
-    canvas.classList.remove('placing');
-    document.getElementById('houseBtn').classList.remove('active');
-    document.getElementById('farmBtn').classList.remove('active');
-    document.getElementById('barBtn').classList.remove('active');
-    document.getElementById('cancel-btn').classList.remove('visible');
-}
+function toggleHouseMode() { if (state.money < getHouseCost()) { showEvent('Недостаточно денег!'); return; } placingHouse = !placingHouse; placingFarm = placingBar = false; canvas.classList.toggle('placing', placingHouse); updateUI(); }
+function toggleFarmMode() { if (state.money < getFarmCost()) { showEvent('Недостаточно денег!'); return; } placingFarm = !placingFarm; placingHouse = placingBar = false; canvas.classList.toggle('placing', placingFarm); updateUI(); }
+function toggleBarMode() { if (state.money < getBarCost()) { showEvent('Недостаточно денег!'); return; } placingBar = !placingBar; placingHouse = placingFarm = false; canvas.classList.toggle('placing', placingBar); updateUI(); }
+function cancelPlacement() { placingHouse = placingFarm = placingBar = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); updateUI(); }
 
-function hireWorker() {
-    const cost = getWorkerCost();
-    if (state.money >= cost && state.houses.length > 0) {
-        state.money -= cost; state.workerCount++;
-        state.workers.push(createWorker());
-        updateUI();
-    } else if (state.houses.length === 0) showEvent('Сначала построй дом!');
-}
-
-function buyUpgrade(key) {
-    const u = UPGRADES[key];
-    if ((state.upgrades[key] || 0) >= u.maxLevel) return;
-    const cost = getUpgradeCost(key);
-    if (state.money >= cost) { state.money -= cost; state.upgrades[key] = (state.upgrades[key] || 0) + 1; updateUI(); }
-}
+function hireWorker() { const cost = getWorkerCost(); if (state.money >= cost && state.houses.length > 0) { state.money -= cost; state.workerCount++; state.workers.push(createWorker()); updateUI(); } else if (state.houses.length === 0) showEvent('Сначала дом!'); }
+function fireWorker(index) { const w = state.workers[index]; if (!w) return; const refund = Math.floor(getWorkerCost() * 0.5); state.money += refund; state.workers.splice(index, 1); const nameIdx = state.usedNames.indexOf(w.name); if (nameIdx > -1) state.usedNames.splice(nameIdx, 1); showEvent(`👋 ${w.name} уволен. +$${refund}`, '#f44336'); updateUI(); }
+function buyUpgrade(key) { const u = UPGRADES[key]; if ((state.upgrades[key] || 0) >= u.maxLevel) return; const cost = getUpgradeCost(key); if (state.money >= cost) { state.money -= cost; state.upgrades[key] = (state.upgrades[key] || 0) + 1; updateUI(); } }
+function buyLegacy(key) { const cost = getLegacyCost(key); if (state.money >= cost) { state.money -= cost; state.legacy[key] = (state.legacy[key] || 0) + 1; showEvent(`🌟 ${LEGACY_UPGRADES[key].name} ур.${state.legacy[key]}!`, '#ce93d8'); updateUI(); } }
 
 let floatingTexts = [];
 function addFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 60 }); }
-function showEvent(text, color = '#ff9800') {
-    const bar = document.getElementById('event-bar');
-    bar.textContent = text; bar.style.background = color; bar.style.display = 'block';
-    clearTimeout(bar._timeout); bar._timeout = setTimeout(() => bar.style.display = 'none', 4000);
-}
+function showEvent(text, color = '#ff9800') { const bar = document.getElementById('event-bar'); bar.textContent = text; bar.style.background = color; bar.style.display = 'block'; clearTimeout(bar._timeout); bar._timeout = setTimeout(() => bar.style.display = 'none', 4000); }
 
-// ============================================================
-//  ОБНОВЛЕНИЕ ИГРЫ
-// ============================================================
 function update(dt) {
     const dtSec = dt / 1000;
     const chopTime = getChopTime();
@@ -608,169 +400,89 @@ function update(dt) {
     const logPrice = getLogPrice();
     const staminaRegen = getStaminaRegen();
     const happinessBoost = getHappinessBoost();
+    const speedBonus = state.eventBonus.speed || 1;
+    const legacySpeedBonus = 1 + (getLegacyEffect('ancestorWisdom') || 0) / 100;
+    const legacyHappinessBonus = getLegacyEffect('cosmicMotivation') || 0;
+    const maxStam = getMaxStamina();
     
-    // Эко от ферм
+    state.recentChopsTimer += dtSec;
+    if (state.recentChopsTimer >= 60) { state.recentChops = 0; state.recentChopsTimer = 0; }
+    
     if (state.treeFarms.length > 0) state.ecoPoints += getFarmEcoPerSec() * state.treeFarms.length * dtSec;
     
-    // Анимация коров
-    state.treeFarms.forEach(f => {
-        if (f.cows) f.cows.forEach(cow => {
-            cow.angle += (Math.random() - 0.5) * 0.1;
-            cow.x += Math.cos(cow.angle) * cow.speed; cow.y += Math.sin(cow.angle) * cow.speed;
-            const dist = Math.hypot(cow.x - f.x, cow.y - f.y);
-            if (dist > 80) { const a = Math.atan2(f.y - cow.y, f.x - cow.x); cow.x += Math.cos(a) * cow.speed * 2; cow.y += Math.sin(a) * cow.speed * 2; }
-        });
-    });
+    state.treeFarms.forEach(f => { if (f.cows) f.cows.forEach(cow => { cow.angle += (Math.random() - 0.5) * 0.1; cow.x += Math.cos(cow.angle) * cow.speed; cow.y += Math.sin(cow.angle) * cow.speed; const dist = Math.hypot(cow.x - f.x, cow.y - f.y); if (dist > 80) { const a = Math.atan2(f.y - cow.y, f.x - cow.x); cow.x += Math.cos(a) * cow.speed * 2; cow.y += Math.sin(a) * cow.speed * 2; } }); });
     
-    // Лесорубы
     state.workers.forEach(w => {
-        // Счастье медленно падает
-        w.happiness = Math.max(0, w.happiness - 0.05 * dtSec * 60);
+        w.happiness = Math.max(0, Math.min(100, w.happiness - 0.05 * dtSec * 60 + legacyHappinessBonus * dtSec));
+        if (typeof w.stamina !== 'number' || isNaN(w.stamina)) w.stamina = 50;
+        if (typeof w.happiness !== 'number' || isNaN(w.happiness)) w.happiness = 50;
+        // Ограничение стамины максимумом
+        w.stamina = Math.max(0, Math.min(maxStam, w.stamina));
         
-        // Множитель скорости от стамины и счастья
         let speedMult = 1;
-        if (w.stamina < 20) speedMult *= 0.5;
-        if (w.happiness < 30) speedMult *= 0.5;
+        if (w.stamina < maxStam * 0.2) speedMult *= 0.7;
+        if (w.happiness < 30) speedMult *= 0.7;
+        speedMult *= speedBonus * legacySpeedBonus;
         const effectiveSpeed = walkSpeed * speedMult;
         
         switch (w.state) {
             case 'idle':
-                // Если стамина низкая — идёт отдыхать
-                if (w.stamina < 15) { w.state = 'going_home_to_rest'; break; }
-                // Если счастье низкое и есть бар — идёт в бар
-                if (w.happiness < 25 && state.bars.length > 0 && Math.random() < 0.3) {
-                    const bar = state.bars[Math.floor(Math.random() * state.bars.length)];
-                    w.barTarget = bar;
-                    w.state = 'going_to_bar';
-                    break;
-                }
-                if (state.trees.length > 0) {
-                    let nearest = null, minDist = Infinity;
-                    state.trees.forEach(t => { const d = Math.hypot(w.x - t.x, w.y - t.y); if (d < minDist) { minDist = d; nearest = t; } });
-                    w.target = nearest; w.state = 'moving_to_tree';
-                }
+                if (w.stamina < maxStam * 0.15) { w.state = 'going_home_to_rest'; break; }
+                if (w.happiness < 25 && state.bars.length > 0 && Math.random() < 0.3) { w.barTarget = state.bars[Math.floor(Math.random() * state.bars.length)]; w.state = 'going_to_bar'; break; }
+                if (state.trees.length > 0) { let nearest = null, minDist = Infinity; state.trees.forEach(t => { const d = Math.hypot(w.x - t.x, w.y - t.y); if (d < minDist) { minDist = d; nearest = t; } }); w.target = nearest; w.state = 'moving_to_tree'; }
                 break;
-                
             case 'moving_to_tree':
                 if (!w.target || !state.trees.includes(w.target)) { w.state = 'idle'; break; }
                 moveTowards(w, w.target.x, w.target.y, effectiveSpeed);
                 w.stamina = Math.max(0, w.stamina - 0.05 * dtSec * 60);
                 if (Math.hypot(w.x - w.target.x, w.y - w.target.y) < 20) { w.state = 'chopping'; w.chopProgress = 0; }
                 break;
-                
             case 'chopping':
                 if (!w.target || !state.trees.includes(w.target)) { w.state = 'idle'; break; }
                 w.chopProgress += dt * speedMult;
-                w.x = w.target.x + (Math.random() - 0.5) * 4;
-                w.y = w.target.y + 15 + (Math.random() - 0.5) * 4;
-                w.stamina = Math.max(0, w.stamina - 0.3 * dtSec * 60); // -3 за дерево примерно
-                if (w.chopProgress >= chopTime) {
-                    const idx = state.trees.indexOf(w.target);
-                    if (idx > -1) state.trees.splice(idx, 1);
-                    state.treesChoppedThisPlanet++; state.totalWood++; w.totalChopped++;
-                    w.carryingLog = true; w.state = 'moving_to_house';
-                }
+                w.x = w.target.x + (Math.random() - 0.5) * 4; w.y = w.target.y + 15 + (Math.random() - 0.5) * 4;
+                w.stamina = Math.max(0, w.stamina - 0.3 * dtSec * 60);
+                if (w.chopProgress >= chopTime) { const idx = state.trees.indexOf(w.target); if (idx > -1) state.trees.splice(idx, 1); state.treesChoppedThisPlanet++; state.totalWood++; w.totalChopped++; state.recentChops++; w.carryingLog = true; w.state = 'moving_to_house'; }
                 break;
-                
             case 'moving_to_house':
                 let nearestHouse = null, minDist = Infinity;
                 state.houses.forEach(h => { const d = Math.hypot(w.x - h.x, w.y - h.y); if (d < minDist) { minDist = d; nearestHouse = h; } });
-                if (nearestHouse) {
-                    moveTowards(w, nearestHouse.x, nearestHouse.y, effectiveSpeed * 1.2);
-                    w.stamina = Math.max(0, w.stamina - 0.03 * dtSec * 60);
-                    if (Math.hypot(w.x - nearestHouse.x, w.y - nearestHouse.y) < 20) {
-                        const earned = logPrice * state.prestigeMultiplier * state.eventBonus.wood;
-                        state.money += earned; nearestHouse.logs++;
-                        w.carryingLog = false;
-                        addFloatingText(nearestHouse.x, nearestHouse.y - 20, '+$' + formatNum(earned), '#90EE90');
-                        w.state = 'idle';
-                    }
-                } else w.state = 'idle';
+                if (nearestHouse) { moveTowards(w, nearestHouse.x, nearestHouse.y, effectiveSpeed * 1.2); w.stamina = Math.max(0, w.stamina - 0.03 * dtSec * 60); if (Math.hypot(w.x - nearestHouse.x, w.y - nearestHouse.y) < 20) { const speedBonusMoney = w.stamina > maxStam * 0.7 ? 1.2 : 1; const earned = logPrice * state.prestigeMultiplier * state.eventBonus.wood * speedBonusMoney; state.money += earned; nearestHouse.logs++; w.carryingLog = false; addFloatingText(nearestHouse.x, nearestHouse.y - 20, '+$' + formatNum(earned), '#90EE90'); w.state = 'idle'; } } else w.state = 'idle';
                 break;
-                
             case 'going_home_to_rest':
             case 'resting':
-                const home = w.home || state.houses[0];
+                const home = w.home && state.houses.includes(w.home) ? w.home : state.houses[0];
                 if (!home) { w.state = 'idle'; break; }
-                if (w.state === 'going_home_to_rest') {
-                    moveTowards(w, home.x, home.y, effectiveSpeed);
-                    if (Math.hypot(w.x - home.x, w.y - home.y) < 20) w.state = 'resting';
-                } else {
-                    // Отдыхает дома
-                    w.stamina = Math.min(100, w.stamina + staminaRegen * dtSec);
-                    w.happiness = Math.min(100, w.happiness + 1 * dtSec);
-                    if (w.stamina >= 90) w.state = 'idle';
-                }
+                w.home = home;
+                if (w.state === 'going_home_to_rest') { moveTowards(w, home.x, home.y, effectiveSpeed); if (Math.hypot(w.x - home.x, w.y - home.y) < 20) w.state = 'resting'; }
+                else { w.stamina = Math.min(maxStam, w.stamina + staminaRegen * dtSec); w.happiness = Math.min(100, w.happiness + 1 * dtSec); if (w.stamina >= maxStam * 0.9) w.state = 'idle'; }
                 break;
-                
             case 'going_to_bar':
                 if (!w.barTarget || !state.bars.includes(w.barTarget)) { w.state = 'idle'; break; }
                 moveTowards(w, w.barTarget.x, w.barTarget.y, effectiveSpeed);
-                if (Math.hypot(w.x - w.barTarget.x, w.y - w.barTarget.y) < 20) {
-                    w.state = 'drinking';
-                    w.barTarget.customers = (w.barTarget.customers || 0) + 1;
-                    state.money -= 5; // платит за пиво
-                }
+                if (Math.hypot(w.x - w.barTarget.x, w.y - w.barTarget.y) < 20) { w.state = 'drinking'; w.barTarget.customers = (w.barTarget.customers || 0) + 1; if (state.money >= 5) state.money -= 5; }
                 break;
-                
             case 'drinking':
                 w.happiness = Math.min(100, w.happiness + happinessBoost * dtSec);
-                w.stamina = Math.min(100, w.stamina + 2 * dtSec);
-                if (w.happiness >= 90) {
-                    w.state = 'idle';
-                    if (w.barTarget) w.barTarget.customers = Math.max(0, (w.barTarget.customers || 0) - 1);
-                }
+                w.stamina = Math.min(maxStam, w.stamina + 2 * dtSec);
+                if (w.happiness >= 90) { w.state = 'idle'; if (w.barTarget) w.barTarget.customers = Math.max(0, (w.barTarget.customers || 0) - 1); }
                 break;
         }
     });
     
-    // Восстановление деревьев
-    if (state.trees.length < state.maxTrees && Math.random() < 0.02 * state.eventBonus.treeRegen * dtSec * 60) {
-        const biome = BIOMES[state.planet];
-        const worldSize = 2000 + state.planet * 500;
-        let x, y, attempts = 0, ok;
-        do { x = Math.random() * worldSize - worldSize / 2; y = Math.random() * worldSize - worldSize / 2; ok = Math.hypot(x, y) < worldSize / 2 - 50; attempts++; } while (!ok && attempts < 20);
-        if (ok) state.trees.push({ x, y, health: 100, maxHealth: 100, emoji: biome.treeEmoji });
-    }
+    if (state.treesChoppedThisPlanet >= state.maxTrees && state.planet < BIOMES.length - 1) { state.planet++; state.maxTrees = state.planet === 0 ? 50 : 1000 + (state.planet - 1) * 1000; state.treesChoppedThisPlanet = 0; const planetBonus = 20 + state.planet * 10; const moneyBonus = 500 * state.planet; state.ecoPoints += planetBonus; state.money += moneyBonus; addFloatingText(0, 0, '+' + planetBonus + ' 🌾 +$' + formatNum(moneyBonus), '#90EE90'); generateTrees(); showEvent('🚀 ' + BIOMES[state.planet].name + '! +' + planetBonus + ' эко +$' + formatNum(moneyBonus), '#4CAF50'); }
     
-    // Переход на планету
-    if (state.treesChoppedThisPlanet >= state.maxTrees && state.planet < BIOMES.length - 1) {
-        state.planet++;
-        state.maxTrees = state.planet === 0 ? 50 : 1000 + (state.planet - 1) * 1000;
-        state.treesChoppedThisPlanet = 0;
-        const planetBonus = 20 + state.planet * 10;
-        state.ecoPoints += planetBonus;
-        addFloatingText(0, 0, '+' + planetBonus + ' 🌾', '#90EE90');
-        generateTrees();
-        showEvent('🚀 Новая планета: ' + BIOMES[state.planet].name + '! +' + planetBonus + ' эко', '#4CAF50');
-    }
+    if (Math.random() < 0.0003 * dtSec * 60) { const event = EVENTS[Math.floor(Math.random() * EVENTS.length)]; event.effect(state); showEvent(event.name + ' — ' + event.desc, event.color); }
     
-    // События
-    if (Math.random() < 0.0003 * dtSec * 60) {
-        const event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-        event.effect(state); showEvent(event.name + ' — ' + event.desc, event.color);
-    }
-    
-    // Достижения
-    for (const ach of ACHIEVEMENTS) {
-        if (!state.achievements.includes(ach.id) && ach.check(state)) {
-            state.achievements.push(ach.id); showEvent('🏆 Достижение: ' + ach.name, '#ffd700');
-        }
-    }
+    for (const ach of ACHIEVEMENTS) { if (!state.achievements.includes(ach.id) && ach.check(state)) { state.achievements.push(ach.id); showEvent('🏆 ' + ach.name, '#ffd700'); } }
     
     floatingTexts.forEach(ft => { ft.y -= 1; ft.life--; });
     floatingTexts = floatingTexts.filter(ft => ft.life > 0);
     state.lastTick = performance.now();
 }
 
-function moveTowards(obj, tx, ty, speed) {
-    const dx = tx - obj.x, dy = ty - obj.y, dist = Math.hypot(dx, dy);
-    if (dist > 0) { obj.x += (dx / dist) * speed; obj.y += (dy / dist) * speed; }
-}
+function moveTowards(obj, tx, ty, speed) { const dx = tx - obj.x, dy = ty - obj.y, dist = Math.hypot(dx, dy); if (dist > 0) { obj.x += (dx / dist) * speed; obj.y += (dy / dist) * speed; } }
 
-// ============================================================
-//  ОТРИСОВКА
-// ============================================================
 function draw() {
     const biome = BIOMES[state.planet];
     const worldSize = 2000 + state.planet * 500;
@@ -790,243 +502,87 @@ function draw() {
     
     ctx.font = `${treeSize}px Arial`; ctx.textAlign = 'center';
     state.trees.forEach(t => ctx.fillText(t.emoji, t.x, t.y));
-    
-    ctx.font = `${farmSize}px Arial`;
-    state.treeFarms.forEach(f => ctx.fillText('🏚️', f.x, f.y));
-    
-    ctx.font = `${cowSize}px Arial`;
-    state.treeFarms.forEach(f => { if (f.cows) f.cows.forEach(cow => ctx.fillText('🐄', cow.x, cow.y)); });
-    
+    ctx.font = `${farmSize}px Arial`; state.treeFarms.forEach(f => ctx.fillText('🏚️', f.x, f.y));
+    ctx.font = `${cowSize}px Arial`; state.treeFarms.forEach(f => { if (f.cows) f.cows.forEach(cow => ctx.fillText('🐄', cow.x, cow.y)); });
     ctx.font = `${barSize}px Arial`;
-    state.bars.forEach(b => {
-        ctx.fillText('🍺', b.x, b.y);
-        if (b.customers > 0) {
-            ctx.font = `bold ${Math.max(10, treeSize * 0.5)}px Arial`;
-            ctx.fillStyle = 'white';
-            ctx.fillText('👥' + b.customers, b.x, b.y + barSize * 0.7);
-            ctx.font = `${barSize}px Arial`;
-        }
-    });
-    
+    state.bars.forEach(b => { ctx.fillText('🍺', b.x, b.y); if (b.customers > 0) { ctx.font = `bold ${Math.max(10, treeSize * 0.5)}px Arial`; ctx.fillStyle = 'white'; ctx.fillText('👥' + b.customers, b.x, b.y + barSize * 0.7); ctx.font = `${barSize}px Arial`; } });
     ctx.font = `${houseSize}px Arial`;
-    state.houses.forEach(h => {
-        ctx.fillText('🏠', h.x, h.y);
-        if (h.logs > 0) {
-            ctx.font = `bold ${Math.max(10, treeSize * 0.5)}px Arial`;
-            ctx.fillStyle = 'white';
-            ctx.fillText('🪵' + h.logs, h.x, h.y + houseSize * 0.7);
-            ctx.font = `${houseSize}px Arial`;
-        }
-    });
+    state.houses.forEach(h => { ctx.fillText('🏠', h.x, h.y); if (h.logs > 0) { ctx.font = `bold ${Math.max(10, treeSize * 0.5)}px Arial`; ctx.fillStyle = 'white'; ctx.fillText('🪵' + h.logs, h.x, h.y + houseSize * 0.7); ctx.font = `${houseSize}px Arial`; } });
     
-    // Лесорубы
     ctx.font = `${workerSize}px Arial`;
     state.workers.forEach(w => {
-        // Цветной кружок под лесорубом показывает состояние
-        let indicatorColor = '#4CAF50'; // зелёный — норма
-        if (w.state === 'resting' || w.state === 'going_home_to_rest') indicatorColor = '#2196F3'; // синий — отдых
-        else if (w.state === 'drinking' || w.state === 'going_to_bar') indicatorColor = '#ff9800'; // оранжевый — бар
-        else if (w.stamina < 20 || w.happiness < 30) indicatorColor = '#f44336'; // красный — устал/несчастен
-        
-        ctx.fillStyle = indicatorColor;
-        ctx.beginPath();
-        ctx.arc(w.x, w.y + workerSize * 0.3, workerSize * 0.3, 0, Math.PI * 2);
-        ctx.fill();
-        
+        let indicatorColor = '#4CAF50';
+        if (w.state === 'resting' || w.state === 'going_home_to_rest') indicatorColor = '#2196F3';
+        else if (w.state === 'drinking' || w.state === 'going_to_bar') indicatorColor = '#ff9800';
+        else if (w.stamina < getMaxStamina() * 0.2 || w.happiness < 30) indicatorColor = '#f44336';
+        ctx.fillStyle = indicatorColor; ctx.beginPath(); ctx.arc(w.x, w.y + workerSize * 0.3, workerSize * 0.3, 0, Math.PI * 2); ctx.fill();
         ctx.fillText('👷', w.x, w.y);
-        if (w.carryingLog) {
-            ctx.font = `${Math.max(8, workerSize * 0.6)}px Arial`;
-            ctx.fillText('🪵', w.x, w.y - workerSize * 0.5);
-            ctx.font = `${workerSize}px Arial`;
-        }
-        if (w.state === 'chopping' && w.target) {
-            const progress = w.chopProgress / getChopTime();
-            ctx.fillStyle = 'red'; ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30, 4);
-            ctx.fillStyle = 'lime'; ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30 * progress, 4);
-        }
+        if (w.carryingLog) { ctx.font = `${Math.max(8, workerSize * 0.6)}px Arial`; ctx.fillText('🪵', w.x, w.y - workerSize * 0.5); ctx.font = `${workerSize}px Arial`; }
+        if (w.state === 'chopping' && w.target) { const progress = Math.min(1, w.chopProgress / getChopTime()); ctx.fillStyle = 'red'; ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30, 4); ctx.fillStyle = 'lime'; ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30 * progress, 4); }
     });
     
     ctx.restore();
-    
     ctx.font = 'bold 16px Arial';
-    floatingTexts.forEach(ft => {
-        ctx.globalAlpha = ft.life / 60; ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, (ft.x - cameraX) * zoom + canvas.width / 2, (ft.y - cameraY) * zoom + canvas.height / 2);
-    });
+    floatingTexts.forEach(ft => { ctx.globalAlpha = ft.life / 60; ctx.fillStyle = ft.color; ctx.fillText(ft.text, (ft.x - cameraX) * zoom + canvas.width / 2, (ft.y - cameraY) * zoom + canvas.height / 2); });
     ctx.globalAlpha = 1;
 }
 
-// ============================================================
-//  UI
-// ============================================================
-function getStatusText(w) {
-    const states = {
-        'idle': '💤 Ищет работу',
-        'moving_to_tree': '🚶 Идёт к дереву',
-        'chopping': '🪓 Рубит дерево',
-        'moving_to_house': '🏠 Несёт бревно',
-        'going_home_to_rest': '😴 Идёт отдыхать',
-        'resting': '🛌 Отдыхает дома',
-        'going_to_bar': '🍺 Идёт в бар',
-        'drinking': '🍻 Пьёт в баре'
-    };
-    return states[w.state] || '❓';
-}
+function getStatusText(w) { const states = { 'idle': '💤 Ищет работу', 'moving_to_tree': '🚶 Идёт к дереву', 'chopping': '🪓 Рубит', 'moving_to_house': '🏠 Несёт бревно', 'going_home_to_rest': '😴 Идёт отдыхать', 'resting': '🛌 Отдыхает', 'going_to_bar': '🍺 Идёт в бар', 'drinking': '🍻 Пьёт' }; return states[w.state] || '❓'; }
 
-function getStaminaColor(s) { return s > 60 ? '#4CAF50' : s > 30 ? '#ff9800' : '#f44336'; }
-function getHappinessColor(h) { return h > 60 ? '#4CAF50' : h > 30 ? '#ffeb3b' : '#f44336'; }
+function renderBuildings() { document.getElementById('tab-buildings').innerHTML = `<div class="building"><div class="building-header"><span class="building-name">🏠 Дом</span><span class="building-count">x${state.houses.length}</span></div><div class="building-desc">Размести дом</div><button class="buy-btn ${placingHouse ? 'active' : ''}" id="houseBtn" ${state.money < getHouseCost() ? 'disabled' : ''} onclick="toggleHouseMode()">${placingHouse ? '👆 Тапни' : `Купить — $${formatNum(getHouseCost())}`}</button></div><div class="building"><div class="building-header"><span class="building-name">👷 Лесоруб</span><span class="building-count">x${state.workers.length}</span></div><div class="building-desc">Рубит деревья</div><button class="buy-btn" ${state.money < getWorkerCost() || state.houses.length === 0 ? 'disabled' : ''} onclick="hireWorker()">${state.houses.length === 0 ? 'Сначала дом' : `Нанять — $${formatNum(getWorkerCost())}`}</button></div><div class="building"><div class="building-header"><span class="building-name">🏚️ Ферма</span><span class="building-count">x${state.treeFarms.length}</span></div><div class="building-desc">+${getFarmEcoPerSec().toFixed(2)} эко/с 🐄</div><button class="buy-btn ${placingFarm ? 'active' : ''}" id="farmBtn" ${state.money < getFarmCost() ? 'disabled' : ''} onclick="toggleFarmMode()">${placingFarm ? '👆 Тапни' : `Купить — $${formatNum(getFarmCost())}`}</button></div><div class="building"><div class="building-header"><span class="building-name">🍺 Бар</span><span class="building-count">x${state.bars.length}</span></div><div class="building-desc">+${getHappinessBoost().toFixed(1)} счастья/с</div><button class="buy-btn ${placingBar ? 'active' : ''}" id="barBtn" ${state.money < getBarCost() ? 'disabled' : ''} onclick="toggleBarMode()">${placingBar ? '👆 Тапни' : `Купить — $${formatNum(getBarCost())}`}</button></div>`; document.getElementById('cancel-btn').classList.toggle('visible', placingHouse || placingFarm || placingBar); }
 
-function renderBuildings() {
-    document.getElementById('tab-buildings').innerHTML = `
-        <div class="building">
-            <div class="building-header"><span class="building-name">🏠 Дом</span><span class="building-count">x${state.houses.length}</span></div>
-            <div class="building-desc">Размести дом для лесорубов</div>
-            <button class="buy-btn ${placingHouse ? 'active' : ''}" id="houseBtn" ${state.money < getHouseCost() ? 'disabled' : ''} onclick="toggleHouseMode()">
-                ${placingHouse ? '👆 Тапни по карте' : `Купить — $${formatNum(getHouseCost())}`}
-            </button>
-        </div>
-        <div class="building">
-            <div class="building-header"><span class="building-name">👷 Лесоруб</span><span class="building-count">x${state.workers.length}</span></div>
-            <div class="building-desc">Автоматически рубит деревья</div>
-            <button class="buy-btn" ${state.money < getWorkerCost() || state.houses.length === 0 ? 'disabled' : ''} onclick="hireWorker()">
-                ${state.houses.length === 0 ? 'Сначала дом' : `Нанять — $${formatNum(getWorkerCost())}`}
-            </button>
-        </div>
-        <div class="building">
-            <div class="building-header"><span class="building-name">🏚️ Ферма</span><span class="building-count">x${state.treeFarms.length}</span></div>
-            <div class="building-desc">Даёт ${getFarmEcoPerSec().toFixed(2)} эко/с 🐄</div>
-            <button class="buy-btn ${placingFarm ? 'active' : ''}" id="farmBtn" ${state.money < getFarmCost() ? 'disabled' : ''} onclick="toggleFarmMode()">
-                ${placingFarm ? '👆 Тапни по карте' : `Купить — $${formatNum(getFarmCost())}`}
-            </button>
-        </div>
-        <div class="building">
-            <div class="building-header"><span class="building-name">🍺 Бар</span><span class="building-count">x${state.bars.length}</span></div>
-            <div class="building-desc">Повышает счастье лесорубов (+${getHappinessBoost().toFixed(1)}/с)</div>
-            <button class="buy-btn ${placingBar ? 'active' : ''}" id="barBtn" ${state.money < getBarCost() ? 'disabled' : ''} onclick="toggleBarMode()">
-                ${placingBar ? '👆 Тапни по карте' : `Купить — $${formatNum(getBarCost())}`}
-            </button>
-        </div>
-    `;
-}
+function renderWorkers() { const container = document.getElementById('tab-workers'); if (state.workers.length === 0) { container.innerHTML = '<div style="text-align:center;color:#aaa;padding:20px">Нет лесорубов</div>'; return; } const maxStam = getMaxStamina(); container.innerHTML = state.workers.map((w, i) => `<div class="worker-card"><div class="worker-header"><span class="worker-name">👷 ${w.name}</span><span class="worker-status">${getStatusText(w)}</span></div><div class="stat-bar-container"><div class="stat-bar-label"><span>⚡ Стамина</span><span>${Math.floor(w.stamina)}/${maxStam}</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${(w.stamina/maxStam)*100}%;background:${w.stamina > maxStam*0.6 ? '#4CAF50' : w.stamina > maxStam*0.3 ? '#ff9800' : '#f44336'}"></div></div></div><div class="stat-bar-container"><div class="stat-bar-label"><span>😊 Счастье</span><span>${Math.floor(w.happiness)}%</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${w.happiness}%;background:${w.happiness > 60 ? '#4CAF50' : w.happiness > 30 ? '#ffeb3b' : '#f44336'}"></div></div></div><div class="stat-line">🪓 Срублено: <b>${w.totalChopped}</b></div><button class="fire-btn" onclick="fireWorker(${i})">👋 Уволить (+$${formatNum(getWorkerCost() * 0.5)})</button></div>`).join(''); }
 
-function renderWorkers() {
-    const container = document.getElementById('tab-workers');
-    if (state.workers.length === 0) {
-        container.innerHTML = '<div style="text-align:center;color:#aaa;padding:20px">Нет лесорубов</div>';
+function renderUpgrades() { const container = document.getElementById('tab-upgrades'); container.innerHTML = ''; for (const key in UPGRADES) { const u = UPGRADES[key], cost = getUpgradeCost(key), lvl = state.upgrades[key] || 0, maxed = lvl >= u.maxLevel; const div = document.createElement('div'); div.className = 'upgrade'; div.innerHTML = `<div class="upgrade-info"><div class="upgrade-name">${u.name}</div><div class="upgrade-desc">${u.desc}</div><div class="upgrade-level">Ур. ${lvl}/${u.maxLevel}</div></div><button class="upgrade-btn ${maxed ? 'maxed' : ''}" onclick="buyUpgrade('${key}')" ${maxed || state.money < cost ? 'disabled' : ''}>${maxed ? 'МАКС' : '$' + formatNum(cost)}</button>`; container.appendChild(div); } }
+
+function renderLegacy() {
+    const container = document.getElementById('tab-legacy');
+    if (state.prestigeCount < 1) {
+        container.innerHTML = '<div class="legacy-locked">🔒 Открывается после первого престижа<br><br>Соверши ♻️ престиж чтобы разблокировать наследие предков</div>';
         return;
     }
-    container.innerHTML = state.workers.map(w => `
-        <div class="worker-card">
-            <div class="worker-header">
-                <span class="worker-name">👷 ${w.name}</span>
-                <span class="worker-status">${getStatusText(w)}</span>
-            </div>
-            <div class="stat-bar-container">
-                <div class="stat-bar-label"><span>⚡ Стамина</span><span>${Math.floor(w.stamina)}%</span></div>
-                <div class="stat-bar"><div class="stat-bar-fill stamina-fill" style="width:${w.stamina}%;background:${getStaminaColor(w.stamina)}"></div></div>
-            </div>
-            <div class="stat-bar-container">
-                <div class="stat-bar-label"><span>😊 Счастье</span><span>${Math.floor(w.happiness)}%</span></div>
-                <div class="stat-bar"><div class="stat-bar-fill happiness-fill" style="width:${w.happiness}%;background:${getHappinessColor(w.happiness)}"></div></div>
-            </div>
-            <div class="stat-line">🪓 Срублено: <b>${w.totalChopped}</b></div>
-        </div>
-    `).join('');
-}
-
-function renderUpgrades() {
-    const container = document.getElementById('tab-upgrades');
-    container.innerHTML = '';
-    for (const key in UPGRADES) {
-        const u = UPGRADES[key], cost = getUpgradeCost(key), lvl = state.upgrades[key] || 0, maxed = lvl >= u.maxLevel;
-        const div = document.createElement('div'); div.className = 'upgrade';
-        div.innerHTML = `<div class="upgrade-info"><div class="upgrade-name">${u.name}</div><div class="upgrade-desc">${u.desc}</div><div class="upgrade-level">Ур. ${lvl}/${u.maxLevel}</div></div>
-            <button class="upgrade-btn ${maxed ? 'maxed' : ''}" onclick="buyUpgrade('${key}')" ${maxed || state.money < cost ? 'disabled' : ''}>${maxed ? 'МАКС' : '$' + formatNum(cost)}</button>`;
-        container.appendChild(div);
+    let html = '<div class="legacy-section"><div class="legacy-title">🌟 НАСЛЕДИЕ (бесконечные улучшения)</div><div style="font-size:10px;color:#aaa;text-align:center;margin-bottom:8px">Эффект растёт медленнее с каждым уровнем</div>';
+    for (const key in LEGACY_UPGRADES) {
+        const u = LEGACY_UPGRADES[key];
+        const level = state.legacy[key] || 0;
+        const cost = getLegacyCost(key);
+        const currentEffect = getLegacyEffect(key);
+        const nextEffect = getLegacyEffectNext(key);
+        html += `<div class="upgrade"><div class="upgrade-info"><div class="upgrade-name">${u.name}</div><div class="upgrade-desc">${u.desc}</div><div class="upgrade-level">Ур. ${level} | Эффект: +${currentEffect.toFixed(2)} | След.: +${nextEffect.toFixed(2)}</div></div><button class="upgrade-btn" onclick="buyLegacy('${key}')" ${state.money < cost ? 'disabled' : ''}>$${formatNum(cost)}</button></div>`;
     }
+    html += '</div>';
+    container.innerHTML = html;
 }
 
 function renderPrestige() {
-    const cur = getPrestigeMultiplier(state.ecoPoints), next = getPrestigeMultiplier(state.ecoPoints + 100);
-    document.getElementById('tab-prestige').innerHTML = `
-        <div class="building">
-            <div class="building-name" style="font-size:15px;color:#ffd700">🌟 Эко-престиж</div>
-            <div class="building-desc">Сбрось прогресс за множитель</div>
-            <div class="stat-line">Множитель: <b>x${state.prestigeMultiplier.toFixed(3)}</b></div>
-            <div class="stat-line">Эко: <b>${state.ecoPoints.toFixed(1)}</b></div>
-            <div class="stat-line">Потенциал: <b>x${cur.toFixed(3)}</b></div>
-            <div class="stat-line">+100 эко = <b>x${next.toFixed(3)}</b></div>
-            <div class="stat-line">Престижей: <b>${state.prestigeCount}</b></div>
-            <button class="buy-btn prestige-btn" ${state.ecoPoints < 100 ? 'disabled' : ''} onclick="doPrestige()">🌟 Престиж (нужно 100 эко)</button>
-            <div style="margin-top:8px;font-size:10px;color:#aaa">💡 100 эко = +5% | 1000 эко = +15% | 10000 эко = +30%</div>
-        </div>
-        <div class="building">
-            <div class="building-name">📊 Статистика</div>
-            <div class="stat-line">Срублено: <b>${formatNum(state.totalWood)}</b></div>
-            <div class="stat-line">Доход: <b>$${formatNum(getIncomePerSec())}/с</b></div>
-            <div class="stat-line">Эко: <b>${(getFarmEcoPerSec() * state.treeFarms.length).toFixed(2)}/с</b></div>
-            <div class="stat-line">Достижения: <b>${state.achievements.length}/${ACHIEVEMENTS.length}</b></div>
-        </div>
-        <div class="building">
-            <div class="building-name">💾 Сохранение</div>
-            <button class="buy-btn" onclick="saveGame()">Сохранить</button>
-            <button class="buy-btn" onclick="if(confirm('Сбросить прогресс?')){localStorage.removeItem('forestTycoon');location.reload();}" style="background:#f44336;margin-top:5px">🗑 Сброс</button>
-        </div>
-    `;
+    const cur = getPrestigeMultiplier(state.ecoPoints);
+    document.getElementById('tab-prestige').innerHTML = `<div class="building"><div class="building-name" style="font-size:15px;color:#ffd700">♻️ Престиж</div><div class="building-desc">Сбрось прогресс за множитель</div><div class="stat-line">Множитель: <b>x${state.prestigeMultiplier.toFixed(3)}</b></div><div class="stat-line">Эко: <b>${state.ecoPoints.toFixed(1)}</b></div><div class="stat-line">Потенциал: <b>x${cur.toFixed(3)}</b></div><div class="stat-line">Престижей: <b>${state.prestigeCount}</b></div><button class="buy-btn prestige-btn" ${state.ecoPoints < 100 ? 'disabled' : ''} onclick="doPrestige()">♻️ Престиж (нужно 100 эко)</button><div style="margin-top:8px;font-size:10px;color:#aaa">💡 100 эко = +6% | 1000 = +20% | 10000 = +40%</div></div><div class="building"><div class="building-name">📊 Статистика</div><div class="stat-line">Срублено: <b>${formatNum(state.totalWood)}</b></div><div class="stat-line">Доход: <b>$${formatNum(getIncomePerSec())}/с</b></div><div class="stat-line">Эко: <b>${(getFarmEcoPerSec() * state.treeFarms.length).toFixed(2)}/с</b></div><div class="stat-line">Достижения: <b>${state.achievements.length}/${ACHIEVEMENTS.length}</b></div></div><div class="building"><div class="building-name">💾 Сохранение</div><button class="buy-btn" onclick="saveGame()">Сохранить</button><button class="buy-btn" onclick="if(confirm('Сбросить всё?')){localStorage.removeItem('forestTycoon');location.reload();}" style="background:#f44336;margin-top:5px">🗑 Сброс</button></div>`;
 }
 
 function doPrestige() {
     if (state.ecoPoints < 100) return;
     const newMult = getPrestigeMultiplier(state.ecoPoints);
-    if (!confirm(`Получить x${newMult.toFixed(3)} и сбросить прогресс?`)) return;
+    if (!confirm(`Получить x${newMult.toFixed(3)} и сбросить прогресс? Наследие сохранится!`)) return;
     state.prestigeMultiplier = newMult; state.prestigeCount++;
     state.money = 250; state.ecoPoints = 0;
     state.workers = []; state.houses = []; state.treeFarms = []; state.bars = [];
     state.workerCount = 0; state.houseCount = 0; state.farmCount = 0; state.barCount = 0;
     state.planet = 0; state.maxTrees = 50; state.treesChoppedThisPlanet = 0;
     state.upgrades = { chopSpeed: 0, walkSpeed: 0, logPrice: 0, workerDiscount: 0, houseDiscount: 0, ecoYield: 0, staminaRegen: 0, happinessBoost: 0 };
-    state.usedNames = [];
+    state.usedNames = []; state.recentChops = 0; state.recentChopsTimer = 0;
+    // НАСЛЕДИЕ СОХРАНЯЕТСЯ!
     generateTrees();
-    showEvent('🌟 Престиж! x' + state.prestigeMultiplier.toFixed(3), '#9c27b0');
+    showEvent('♻️ Престиж! x' + state.prestigeMultiplier.toFixed(3), '#9c27b0');
     updateUI();
 }
 
-function renderAchievements() {
-    const container = document.getElementById('tab-achievements');
-    container.innerHTML = ACHIEVEMENTS.map(ach => {
-        const unlocked = state.achievements.includes(ach.id);
-        return `<div class="achievement ${unlocked ? 'unlocked' : ''}">
-            <div class="achievement-icon">${ach.icon}</div>
-            <div class="achievement-info"><div class="achievement-name">${ach.name}</div><div class="achievement-desc">${ach.desc}</div></div>
-            ${unlocked ? '<div style="color:#ffd700">✓</div>' : '<div style="color:#666">🔒</div>'}
-        </div>`;
-    }).join('');
-}
+function renderAchievements() { document.getElementById('tab-achievements').innerHTML = ACHIEVEMENTS.map(ach => { const unlocked = state.achievements.includes(ach.id); return `<div class="achievement ${unlocked ? 'unlocked' : ''}"><div class="achievement-icon">${ach.icon}</div><div class="achievement-info"><div class="achievement-name">${ach.name}</div><div class="achievement-desc">${ach.desc}</div></div>${unlocked ? '<div style="color:#ffd700">✓</div>' : '<div style="color:#666">🔒</div>'}</div>`; }).join(''); }
 
-function getIncomePerSec() {
-    if (state.workers.length === 0 || state.trees.length === 0) return 0;
-    return (state.workers.length / ((getChopTime() + 2000) / 1000)) * getLogPrice() * state.prestigeMultiplier * state.eventBonus.wood;
-}
+function getIncomePerSec() { if (state.workers.length === 0 || state.trees.length === 0) return 0; return (state.workers.length / ((getChopTime() + 2000) / 1000)) * getLogPrice() * state.prestigeMultiplier * state.eventBonus.wood; }
 
-function updateUI() {
-    document.getElementById('res-money').textContent = formatNum(state.money);
-    document.getElementById('res-eco').textContent = state.ecoPoints.toFixed(1);
-    document.getElementById('planet-name').textContent = BIOMES[state.planet].name;
-    document.getElementById('trees-left').textContent = state.trees.length;
-    document.getElementById('trees-total').textContent = state.maxTrees;
-    document.getElementById('income').textContent = '$' + formatNum(getIncomePerSec()) + '/с';
-    document.getElementById('eco-income').textContent = (getFarmEcoPerSec() * state.treeFarms.length).toFixed(2) + '/с';
-    renderBuildings(); renderWorkers(); renderUpgrades(); renderPrestige(); renderAchievements();
-}
+function updateUI() { document.getElementById('res-money').textContent = formatNum(state.money); document.getElementById('res-eco').textContent = state.ecoPoints.toFixed(1); document.getElementById('planet-name').textContent = BIOMES[state.planet].name; document.getElementById('trees-chopped').textContent = state.treesChoppedThisPlanet; document.getElementById('trees-total').textContent = state.maxTrees; document.getElementById('income').textContent = '$' + formatNum(getIncomePerSec()) + '/с'; document.getElementById('eco-income').textContent = (getFarmEcoPerSec() * state.treeFarms.length).toFixed(2) + '/с'; const progress = Math.min(100, (state.treesChoppedThisPlanet / state.maxTrees) * 100); document.getElementById('planet-progress').style.width = progress + '%'; renderBuildings(); renderWorkers(); renderUpgrades(); renderLegacy(); renderPrestige(); renderAchievements(); }
 
-document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-    });
-});
+document.querySelectorAll('.tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); tab.classList.add('active'); document.getElementById('tab-' + tab.dataset.tab).classList.add('active'); }); });
 
 function saveGame() { state.lastSave = Date.now(); localStorage.setItem('forestTycoon', JSON.stringify(state)); }
 
@@ -1037,6 +593,7 @@ function loadGame() {
             const loaded = JSON.parse(saved);
             state = { ...DEFAULT_STATE, ...loaded,
                 upgrades: { ...DEFAULT_STATE.upgrades, ...(loaded.upgrades || {}) },
+                legacy: { ...DEFAULT_STATE.legacy, ...(loaded.legacy || {}) },
                 eventBonus: { ...DEFAULT_STATE.eventBonus, ...(loaded.eventBonus || {}) },
                 houses: Array.isArray(loaded.houses) ? loaded.houses : [],
                 treeFarms: Array.isArray(loaded.treeFarms) ? loaded.treeFarms : [],
@@ -1046,26 +603,54 @@ function loadGame() {
                 achievements: Array.isArray(loaded.achievements) ? loaded.achievements : [],
                 usedNames: Array.isArray(loaded.usedNames) ? loaded.usedNames : []
             };
-            const offlineSec = (Date.now() - state.lastSave) / 1000;
-            if (offlineSec > 10 && offlineSec < 86400 * 7) {
+            const offlineSec = Math.min((Date.now() - state.lastSave) / 1000, 86400 * 7);
+            if (offlineSec > 10) {
+                // УМНЫЙ ОФФЛАЙН: лесорубы чередуют работу и отдых
+                const maxStam = getMaxStamina();
+                state.workers.forEach(w => {
+                    let simStamina = w.stamina || 50;
+                    let simHappiness = w.happiness || 80;
+                    let workedSec = 0;
+                    let restedSec = 0;
+                    const totalSec = offlineSec;
+                    let t = 0;
+                    const step = 10; // симулируем шагами по 10 сек
+                    while (t < totalSec) {
+                        if (simStamina < maxStam * 0.15) {
+                            // Отдых
+                            simStamina = Math.min(maxStam, simStamina + getStaminaRegen() * step / 1000 * 1000);
+                            simHappiness = Math.min(100, simHappiness + 1 * step);
+                            restedSec += step;
+                        } else if (state.trees.length > 0 || state.treesChoppedThisPlanet < state.maxTrees) {
+                            // Работа
+                            simStamina = Math.max(0, simStamina - 0.3 * step);
+                            simHappiness = Math.max(0, simHappiness - 0.05 * step * 60 / 1000 * 1000);
+                            workedSec += step;
+                        } else {
+                            restedSec += step;
+                        }
+                        t += step;
+                    }
+                    w.stamina = Math.max(0, Math.min(maxStam, simStamina));
+                    w.happiness = Math.max(0, Math.min(100, simHappiness));
+                });
+                
                 const income = getIncomePerSec();
                 const ecoIncome = getFarmEcoPerSec() * state.treeFarms.length;
-                state.money += income * offlineSec * 0.5;
+                // Доход только за время работы (примерно)
+                const workRatio = state.workers.length > 0 ? 0.6 : 0;
+                state.money += income * offlineSec * workRatio * 0.5;
                 state.ecoPoints += ecoIncome * offlineSec * 0.5;
-                if (income > 0 || ecoIncome > 0) setTimeout(() => showEvent(`💤 Оффлайн: +$${formatNum(income * offlineSec * 0.5)} +${(ecoIncome * offlineSec * 0.5).toFixed(1)}🌾`, '#2196F3'), 500);
+                if (income > 0 || ecoIncome > 0) setTimeout(() => showEvent(`💤 Оффлайн ${Math.floor(offlineSec/3600)}ч: +$${formatNum(income * offlineSec * workRatio * 0.5)} +${(ecoIncome * offlineSec * 0.5).toFixed(1)}🌾`, '#2196F3'), 500);
             }
         } catch(e) { console.error('Load error', e); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
     }
     normalizeState(); generateTrees();
+    state.lastTick = performance.now();
 }
 
 let lastUIRender = 0;
-function gameLoop(now) {
-    const dt = Math.min(now - state.lastTick, 100);
-    update(dt); draw();
-    if (now - lastUIRender > 500) { updateUI(); lastUIRender = now; }
-    requestAnimationFrame(gameLoop);
-}
+function gameLoop(now) { const dt = Math.min(now - state.lastTick, 100); update(dt); draw(); if (now - lastUIRender > 500) { updateUI(); lastUIRender = now; } requestAnimationFrame(gameLoop); }
 
 setInterval(saveGame, 30000);
 loadGame(); updateUI(); requestAnimationFrame(gameLoop);
