@@ -268,9 +268,10 @@ const UPGRADES = {
     }
 };
 
+// ИСПРАВЛЕНО: формулировки достижений
 const ACHIEVEMENTS = [
     { id: 'first_house', name: 'Строитель', desc: 'Построй первый дом', icon: '🏠', check: s => s.houses.length >= 1 },
-    { id: 'first_worker', name: 'Работодатель', desc: 'Наняй первого лесоруба', icon: '👷', check: s => s.workers.length >= 1 },
+    { id: 'first_worker', name: 'Работодатель', desc: 'Первый лесоруб нанят', icon: '👷', check: s => s.workers.length >= 1 },
     { id: 'first_farm', name: 'Эколог', desc: 'Построй первый питомник', icon: '🌱', check: s => s.treeFarms.length >= 1 },
     { id: 'wood_100', name: 'Лесоруб', desc: 'Сруби 100 деревьев', icon: '🪓', check: s => s.totalWood >= 100 },
     { id: 'wood_1000', name: 'Вальдмейстер', desc: 'Сруби 1000 деревьев', icon: '🌲', check: s => s.totalWood >= 1000 },
@@ -282,8 +283,8 @@ const ACHIEVEMENTS = [
     { id: 'prestige_1', name: 'Перерождение', desc: 'Соверши первый престиж', icon: '🌟', check: s => s.prestigeCount >= 1 },
     { id: 'planet_2', name: 'Путешественник', desc: 'Доберись до 2-й планеты', icon: '🌍', check: s => s.planet >= 1 },
     { id: 'planet_5', name: 'Космический магнат', desc: 'Доберись до 5-й планеты', icon: '🚀', check: s => s.planet >= 4 },
-    { id: 'workers_10', name: 'Бригадир', desc: 'Наняй 10 лесорубов', icon: '👥', check: s => s.workers.length >= 10 },
-    { id: 'workers_50', name: 'Профсоюз', desc: 'Наняй 50 лесорубов', icon: '🏭', check: s => s.workers.length >= 50 },
+    { id: 'workers_10', name: 'Бригадир', desc: '10 лесорубов в бригаде', icon: '👥', check: s => s.workers.length >= 10 },
+    { id: 'workers_50', name: 'Профсоюз', desc: '50 лесорубов в профсоюзе', icon: '🏭', check: s => s.workers.length >= 50 },
     { id: 'houses_5', name: 'Архитектор', desc: 'Построй 5 домов', icon: '🏘️', check: s => s.houses.length >= 5 },
     { id: 'houses_20', name: 'Градостроитель', desc: 'Построй 20 домов', icon: '🌆', check: s => s.houses.length >= 20 },
     { id: 'farms_10', name: 'Зелёная империя', desc: 'Построй 10 питомников', icon: '🌻', check: s => s.treeFarms.length >= 10 }
@@ -314,7 +315,7 @@ const DEFAULT_STATE = {
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
 // ============================================================
-//  ZOOM И КАМЕРА (с поддержкой touch)
+//  ZOOM И КАМЕРА
 // ============================================================
 let zoom = 1;
 let cameraX = 0, cameraY = 0;
@@ -322,23 +323,44 @@ let isDragging = false;
 let dragStartX = 0, dragStartY = 0;
 let cameraStartX = 0, cameraStartY = 0;
 let lastTouchDist = 0;
+let touchStartTime = 0;
+let touchMoved = false;
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-// Отключаем контекстное меню
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-// Touch события для мобильных
+// ============================================================
+//  ИСПРАВЛЕННЫЙ РАСЧЁТ КООРДИНАТ
+// ============================================================
+function getCanvasCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    // Масштаб между CSS-размером и внутренним размером canvas
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    // Позиция клика в координатах canvas
+    const canvasX = (clientX - rect.left) * scaleX;
+    const canvasY = (clientY - rect.top) * scaleY;
+    // Перевод в игровые координаты (с учётом камеры и zoom)
+    const gameX = (canvasX - canvas.width / 2) / zoom + cameraX;
+    const gameY = (canvasY - canvas.height / 2) / zoom + cameraY;
+    return { x: gameX, y: gameY };
+}
+
+// ============================================================
+//  TOUCH СОБЫТИЯ
+// ============================================================
 canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
 canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
 canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
 
 function handleTouchStart(e) {
     e.preventDefault();
+    touchMoved = false;
+    touchStartTime = Date.now();
     
     if (e.touches.length === 2) {
-        // Pinch-to-zoom
         isDragging = false;
         lastTouchDist = Math.hypot(
             e.touches[0].clientX - e.touches[1].clientX,
@@ -346,12 +368,10 @@ function handleTouchStart(e) {
         );
     } else if (e.touches.length === 1) {
         const touch = e.touches[0];
-        
         if (placingHouse || placingFarm) {
-            // Режим размещения — тап для размещения
-            handlePlacement(touch);
+            // В режиме размещения — просто запоминаем для тапа
+            isDragging = false;
         } else {
-            // Обычный режим — начало перемещения
             isDragging = true;
             dragStartX = touch.clientX;
             dragStartY = touch.clientY;
@@ -366,7 +386,7 @@ function handleTouchMove(e) {
     e.preventDefault();
     
     if (e.touches.length === 2) {
-        // Pinch-to-zoom
+        isDragging = false;
         const dist = Math.hypot(
             e.touches[0].clientX - e.touches[1].clientX,
             e.touches[0].clientY - e.touches[1].clientY
@@ -374,25 +394,40 @@ function handleTouchMove(e) {
         const delta = dist / lastTouchDist;
         zoom = Math.max(0.3, Math.min(3, zoom * delta));
         lastTouchDist = dist;
+        touchMoved = true;
     } else if (e.touches.length === 1 && isDragging) {
         const touch = e.touches[0];
-        cameraX = cameraStartX + (touch.clientX - dragStartX) / zoom;
-        cameraY = cameraStartY + (touch.clientY - dragStartY) / zoom;
+        const dx = touch.clientX - dragStartX;
+        const dy = touch.clientY - dragStartY;
+        // Если палец сдвинулся больше чем на 10px — считаем это перемещением
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+            touchMoved = true;
+            cameraX = cameraStartX + dx / zoom;
+            cameraY = cameraStartY + dy / zoom;
+        }
     }
 }
 
 function handleTouchEnd(e) {
     e.preventDefault();
-    if (e.touches.length === 0) {
-        isDragging = false;
-        canvas.classList.remove('dragging');
+    const touchDuration = Date.now() - touchStartTime;
+    
+    // Тап = короткое нажатие без движения
+    if (!touchMoved && touchDuration < 300 && e.changedTouches.length === 1) {
+        const touch = e.changedTouches[0];
+        if (placingHouse || placingFarm) {
+            handlePlacement(touch.clientX, touch.clientY);
+        }
     }
+    
+    isDragging = false;
+    canvas.classList.remove('dragging');
 }
 
-function handlePlacement(touch) {
-    const rect = canvas.getBoundingClientRect();
-    const clickX = (touch.clientX - rect.left - canvas.width / 2) / zoom + cameraX;
-    const clickY = (touch.clientY - rect.top - canvas.height / 2) / zoom + cameraY;
+function handlePlacement(clientX, clientY) {
+    const coords = getCanvasCoords(clientX, clientY);
+    const clickX = coords.x;
+    const clickY = coords.y;
     
     if (placingHouse) {
         if (state.houses.some(h => Math.hypot(clickX - h.x, clickY - h.y) < 60)) {
@@ -407,6 +442,7 @@ function handlePlacement(touch) {
             placingHouse = false;
             canvas.classList.remove('placing');
             document.getElementById('cancel-btn').classList.remove('visible');
+            showEvent('🏠 Дом построен!', '#4CAF50');
             updateUI();
         }
     } else if (placingFarm) {
@@ -422,6 +458,7 @@ function handlePlacement(touch) {
             placingFarm = false;
             canvas.classList.remove('placing');
             document.getElementById('cancel-btn').classList.remove('visible');
+            showEvent('🌱 Питомник построен!', '#4CAF50');
             updateUI();
         }
     }
@@ -437,7 +474,7 @@ canvas.addEventListener('wheel', e => {
 canvas.addEventListener('mousedown', e => {
     if (e.button === 2) return;
     if (placingHouse || placingFarm) {
-        handlePlacement(e);
+        handlePlacement(e.clientX, e.clientY);
     } else {
         isDragging = true;
         dragStartX = e.clientX;
@@ -531,17 +568,18 @@ function normalizeState() {
     if (typeof state.eventBonus.price !== 'number') state.eventBonus.price = 1;
     if (typeof state.eventBonus.treeRegen !== 'number') state.eventBonus.treeRegen = 1;
     
+    // ИСПРАВЛЕНО: всегда гарантируем хотя бы 1 дом и 1 рабочего
     if (state.houses.length === 0) {
         state.houses.push({ x: 0, y: 0, logs: 0 });
-        state.houseCount = 1;
+        state.houseCount = Math.max(state.houseCount, 1);
     }
-    if (state.workers.length === 0 && state.houses.length > 0) {
+    if (state.workers.length === 0) {
         state.workers.push({
             x: state.houses[0].x, y: state.houses[0].y,
             home: state.houses[0], target: null,
             state: 'idle', chopProgress: 0, carryingLog: false
         });
-        state.workerCount = 1;
+        state.workerCount = Math.max(state.workerCount, 1);
     }
     if (state.farmCount !== state.treeFarms.length) state.farmCount = state.treeFarms.length;
 }
@@ -702,23 +740,25 @@ function update(dt) {
                 }
                 break;
             case 'moving_to_house':
+                // ИСПРАВЛЕНО: ищем ближайший дом каждый кадр
                 let nearestHouse = null, minDist = Infinity;
                 state.houses.forEach(h => {
                     const d = Math.hypot(w.x - h.x, w.y - h.y);
                     if (d < minDist) { minDist = d; nearestHouse = h; }
                 });
-                w.home = nearestHouse;
-                if (w.home) {
-                    moveTowards(w, w.home.x, w.home.y, walkSpeed * 1.2);
-                    if (Math.hypot(w.x - w.home.x, w.y - w.home.y) < 20) {
+                if (nearestHouse) {
+                    moveTowards(w, nearestHouse.x, nearestHouse.y, walkSpeed * 1.2);
+                    if (Math.hypot(w.x - nearestHouse.x, w.y - nearestHouse.y) < 20) {
                         const earned = logPrice * state.prestigeMultiplier * state.eventBonus.wood;
                         state.money += earned;
-                        w.home.logs++;
+                        nearestHouse.logs++;
                         w.carryingLog = false;
-                        addFloatingText(w.home.x, w.home.y - 20, '+$' + formatNum(earned), '#90EE90');
+                        addFloatingText(nearestHouse.x, nearestHouse.y - 20, '+$' + formatNum(earned), '#90EE90');
                         w.state = 'idle';
                     }
-                } else { w.state = 'idle'; }
+                } else {
+                    w.state = 'idle';
+                }
                 break;
         }
     });
