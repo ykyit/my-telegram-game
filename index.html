@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>🌳 Forest Tycoon: Lumber Empire</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); 
+    color: #fff; font-family: 'Segoe UI', Arial, sans-serif; 
+    min-height: 100vh; padding: 10px;
+}
+#header {
+    text-align: center; padding: 10px;
+    background: rgba(0,0,0,0.4); border-radius: 15px; margin-bottom: 10px;
+    border: 1px solid #4a4a8a;
+}
+#header h1 { font-size: 22px; color: #ffd700; margin-bottom: 8px; }
+.resources {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+    font-size: 14px;
+}
+.resource {
+    background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.resource b { color: #ffd700; }
+
+#main { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+#canvas-wrap {
+    position: relative;
+    background: rgba(0,0,0,0.4); padding: 10px; border-radius: 15px;
+    border: 1px solid #4a4a8a;
+}
+canvas { 
+    border-radius: 10px; cursor: grab; 
+    background: radial-gradient(circle at 50% 50%, #90EE90, #2d5016);
+}
+canvas.placing { cursor: crosshair; }
+canvas.dragging { cursor: grabbing; }
+
+#zoom-controls {
+    position: absolute; bottom: 20px; right: 20px;
+    display: flex; flex-direction: column; gap: 5px;
+}
+.zoom-btn {
+    width: 40px; height: 40px;
+    background: rgba(0,0,0,0.7); border: 2px solid #ffd700;
+    color: white; font-size: 20px; border-radius: 8px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.zoom-btn:hover { background: rgba(255,215,0,0.3); }
+
+#panel {
+    width: 380px; background: rgba(0,0,0,0.4); border-radius: 15px;
+    border: 1px solid #4a4a8a; padding: 12px;
+}
+.tabs { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+.tab {
+    flex: 1; min-width: 70px; padding: 8px; background: rgba(255,255,255,0.1);
+    border: none; color: white; border-radius: 8px; cursor: pointer;
+    font-size: 12px; transition: 0.2s;
+}
+.tab:hover { background: rgba(255,255,255,0.2); }
+.tab.active { background: #ff9800; }
+
+.tab-content { display: none; max-height: 600px; overflow-y: auto; }
+.tab-content.active { display: block; }
+
+.building, .upgrade, .achievement {
+    background: rgba(255,255,255,0.08); border-radius: 10px; padding: 10px;
+    margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.15);
+    transition: 0.2s;
+}
+.building:hover, .upgrade:hover { border-color: #ffd700; }
+.building-header { display: flex; justify-content: space-between; align-items: center; }
+.building-name { font-weight: bold; font-size: 14px; }
+.building-count { color: #90EE90; font-size: 12px; }
+.building-desc { font-size: 11px; color: #aaa; margin: 4px 0; }
+.buy-btn {
+    background: #4CAF50; color: white; border: none; padding: 6px 12px;
+    border-radius: 6px; cursor: pointer; font-size: 12px; width: 100%; margin-top: 4px;
+}
+.buy-btn:hover:not(:disabled) { background: #45a049; }
+.buy-btn:disabled { background: #555; cursor: not-allowed; opacity: 0.5; }
+.buy-btn.active { background: #ff9800; }
+
+.upgrade { display: flex; justify-content: space-between; align-items: center; }
+.upgrade-info { flex: 1; }
+.upgrade-name { font-weight: bold; font-size: 13px; }
+.upgrade-desc { font-size: 11px; color: #aaa; margin: 2px 0; }
+.upgrade-level { font-size: 11px; color: #90EE90; }
+.upgrade-btn {
+    background: #ff9800; padding: 6px 12px; font-size: 12px; margin: 0; min-width: 80px;
+}
+.upgrade-btn:disabled { background: #555; }
+.upgrade-btn.maxed { background: #9c27b0; }
+
+.achievement { display: flex; align-items: center; gap: 10px; opacity: 0.4; }
+.achievement.unlocked { opacity: 1; border-color: #ffd700; background: rgba(255,215,0,0.1); }
+.achievement-icon { font-size: 28px; }
+.achievement-info { flex: 1; }
+.achievement-name { font-weight: bold; font-size: 13px; }
+.achievement-desc { font-size: 11px; color: #aaa; }
+
+#event-bar {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(255,152,0,0.95); color: white; padding: 10px 20px;
+    border-radius: 10px; font-weight: bold; z-index: 100;
+    display: none; animation: slideDown 0.3s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+@keyframes slideDown { from { top: -50px; } to { top: 10px; } }
+
+.prestige-btn {
+    background: linear-gradient(135deg, #9c27b0, #e91e63);
+    padding: 10px 20px; font-size: 14px; margin-top: 10px; width: 100%;
+}
+.prestige-btn:hover:not(:disabled) { transform: scale(1.02); }
+
+.stat-line { font-size: 12px; color: #aaa; margin: 3px 0; }
+.stat-line b { color: #fff; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+::-webkit-scrollbar-thumb { background: #4a4a8a; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div id="header">
+    <h1>🌳 Forest Tycoon: Lumber Empire 🚀</h1>
+    <div class="resources">
+        <div class="resource">💰 $<b id="res-money">0</b></div>
+        <div class="resource">🌱 Эко: <b id="res-eco">0</b></div>
+    </div>
+    <div style="margin-top:8px; font-size:12px; color:#aaa;">
+        Планета: <b id="planet-name" style="color:#ffd700">Земля</b> | 
+        Деревьев: <b id="trees-left">0</b> | 
+        Срублено: <b id="trees-chopped">0</b>/<b id="trees-total">0</b> |
+        Доход: <b id="income" style="color:#90EE90">$0/с</b> |
+        Эко/с: <b id="eco-income" style="color:#90EE90">0</b>
+    </div>
+</div>
+
+<div id="event-bar"></div>
+
+<div id="main">
+    <div id="canvas-wrap">
+        <canvas id="game" width="500" height="500"></canvas>
+        <div id="zoom-controls">
+            <button class="zoom-btn" onclick="zoomIn()">+</button>
+            <button class="zoom-btn" onclick="zoomOut()">−</button>
+            <button class="zoom-btn" onclick="resetZoom()" style="font-size:12px">⌂</button>
+        </div>
+        <div style="text-align:center; margin-top:8px; font-size:12px; color:#aaa;">
+            🖱️ Колёсико — zoom | ПКМ — перемещение | ЛКМ — размещение
+        </div>
+    </div>
+
+    <div id="panel">
+        <div class="tabs">
+            <button class="tab active" data-tab="buildings">🏭 Управление</button>
+            <button class="tab" data-tab="upgrades">⚡ Улучшения</button>
+            <button class="tab" data-tab="prestige">🌟 Престиж</button>
+            <button class="tab" data-tab="achievements">🏆 Достижения</button>
+        </div>
+
+        <div id="tab-buildings" class="tab-content active"></div>
+        <div id="tab-upgrades" class="tab-content"></div>
+        <div id="tab-prestige" class="tab-content"></div>
+        <div id="tab-achievements" class="tab-content"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+//  КОНФИГУРАЦИЯ
+// ============================================================
+const BIOMES = [
+    { name: 'Земля 🌍', treeEmoji: '🌲', mult: 1, bgColor: '#90EE90' },
+    { name: 'Тропики 🌴', treeEmoji: '🌴', mult: 1.5, bgColor: '#7CFC00' },
+    { name: 'Тайга ❄️', treeEmoji: '🌲', mult: 2.2, bgColor: '#B0E0E6' },
+    { name: 'Грибная 🍄', treeEmoji: '🍄', mult: 3.5, bgColor: '#DDA0DD' },
+    { name: 'Кристаллы 💎', treeEmoji: '💎', mult: 6, bgColor: '#87CEEB' }
+];
+
+const UPGRADES = {
+    chopSpeed: {
+        name: '🪓 Острые топоры', desc: 'Время рубки -200 мс',
+        level: 0, maxLevel: 14, baseCost: 100, costMult: 1.5, effect: 200
+    },
+    walkSpeed: {
+        name: '👟 Быстрые ноги', desc: 'Скорость ходьбы +0.2',
+        level: 0, maxLevel: 25, baseCost: 80, costMult: 1.4, effect: 0.2
+    },
+    logPrice: {
+        name: '💰 Дорогой лес', desc: 'Цена бревна +$5',
+        level: 0, maxLevel: 30, baseCost: 150, costMult: 1.5, effect: 5
+    },
+    workerDiscount: {
+        name: '👷 Дешёвая рабочая сила', desc: 'Цена лесоруба -8%',
+        level: 0, maxLevel: 10, baseCost: 200, costMult: 1.8, effect: 0.08
+    },
+    houseDiscount: {
+        name: '🏠 Дешёвое строительство', desc: 'Цена дома -8%',
+        level: 0, maxLevel: 10, baseCost: 300, costMult: 1.8, effect: 0.08
+    },
+    ecoYield: {
+        name: '🌱 Эффективность питомника', desc: 'Питомники дают +0.1 эко/с',
+        level: 0, maxLevel: 20, baseCost: 500, costMult: 1.6, effect: 0.1
+    }
+};
+
+const ACHIEVEMENTS = [
+    { id: 'first_house', name: 'Строитель', desc: 'Построй первый дом', icon: '🏠', check: s => s.houses.length >= 1 },
+    { id: 'first_worker', name: 'Работодатель', desc: 'Наняй первого лесоруба', icon: '👷', check: s => s.workers.length >= 1 },
+    { id: 'first_farm', name: 'Эколог', desc: 'Построй первый питомник', icon: '🌱', check: s => s.treeFarms.length >= 1 },
+    { id: 'wood_100', name: 'Лесоруб', desc: 'Сруби 100 деревьев', icon: '🪓', check: s => s.totalWood >= 100 },
+    { id: 'wood_1000', name: 'Вальдмейстер', desc: 'Сруби 1000 деревьев', icon: '🌲', check: s => s.totalWood >= 1000 },
+    { id: 'wood_10000', name: 'Лесной барон', desc: 'Сруби 10000 деревьев', icon: '👑', check: s => s.totalWood >= 10000 },
+    { id: 'rich', name: 'Богач', desc: 'Накопи $10,000', icon: '💰', check: s => s.money >= 10000 },
+    { id: 'mega_rich', name: 'Магнат', desc: 'Накопи $1,000,000', icon: '🤑', check: s => s.money >= 1000000 },
+    { id: 'eco_10', name: 'Защитник природы', desc: 'Накопи 10 Эко-очков', icon: '🌿', check: s => s.ecoPoints >= 10 },
+    { id: 'eco_100', name: 'Хранитель леса', desc: 'Накопи 100 Эко-очков', icon: '🌳', check: s => s.ecoPoints >= 100 },
+    { id: 'prestige_1', name: 'Перерождение', desc: 'Соверши первый престиж', icon: '🌟', check: s => s.prestigeCount >= 1 },
+    { id: 'planet_2', name: 'Путешественник', desc: 'Доберись до 2-й планеты', icon: '🌍', check: s => s.planet >= 1 },
+    { id: 'planet_5', name: 'Космический магнат', desc: 'Доберись до 5-й планеты', icon: '🚀', check: s => s.planet >= 4 },
+    { id: 'workers_10', name: 'Бригадир', desc: 'Наняй 10 лесорубов', icon: '👥', check: s => s.workers.length >= 10 },
+    { id: 'workers_50', name: 'Профсоюз', desc: 'Наняй 50 лесорубов', icon: '🏭', check: s => s.workers.length >= 50 },
+    { id: 'houses_5', name: 'Архитектор', desc: 'Построй 5 домов', icon: '🏘️', check: s => s.houses.length >= 5 },
+    { id: 'houses_20', name: 'Градостроитель', desc: 'Построй 20 домов', icon: '🌆', check: s => s.houses.length >= 20 },
+    { id: 'farms_10', name: 'Зелёная империя', desc: 'Построй 10 питомников', icon: '🌻', check: s => s.treeFarms.length >= 10 }
+];
+
+const EVENTS = [
+    { name: '🔥 Пожар!', desc: 'Потеряно 20% денег', effect: s => { s.money *= 0.8; }, color: '#ff4444' },
+    { name: '🦫 Бобры!', desc: '+50% к цене бревна на 30 секунд', effect: s => { s.eventBonus.wood = 1.5; setTimeout(() => s.eventBonus.wood = 1, 30000); }, color: '#ff9800' },
+    { name: '✨ Золотое дерево!', desc: '+$500 мгновенно', effect: s => { s.money += 500; }, color: '#ffd700' },
+    { name: '🌧️ Дождь', desc: 'Деревья растут быстрее', effect: s => { s.eventBonus.treeRegen = 2; setTimeout(() => s.eventBonus.treeRegen = 1, 20000); }, color: '#2196F3' },
+    { name: '📈 Бум рынка!', desc: 'Цена бревна x3 на 20 сек', effect: s => { s.eventBonus.price = 3; setTimeout(() => s.eventBonus.price = 1, 20000); }, color: '#4CAF50' },
+    { name: '🎁 Инвестор', desc: '+$1000', effect: s => { s.money += 1000; }, color: '#9c27b0' },
+    { name: '🌱 Эко-бум!', desc: '+10 эко-очков мгновенно', effect: s => { s.ecoPoints += 10; }, color: '#4CAF50' }
+];
+
+// ============================================================
+//  СОСТОЯНИЕ ИГРЫ (с значениями по умолчанию)
+// ============================================================
+const DEFAULT_STATE = {
+    money: 250,
+    ecoPoints: 0,
+    houses: [],
+    treeFarms: [],
+    trees: [],
+    workers: [],
+    planet: 0,
+    maxTrees: 50,
+    treesChoppedThisPlanet: 0,
+    totalWood: 0,
+    clicks: 0,
+    prestigeCount: 0,
+    prestigeMultiplier: 1,
+    workerCount: 0,
+    houseCount: 0,
+    farmCount: 0,
+    upgrades: {
+        chopSpeed: 0, walkSpeed: 0, logPrice: 0,
+        workerDiscount: 0, houseDiscount: 0, ecoYield: 0
+    },
+    achievements: [],
+    eventBonus: { wood: 1, price: 1, treeRegen: 1 },
+    lastSave: Date.now(),
+    lastTick: performance.now()
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+// ============================================================
+//  ZOOM И КАМЕРА
+// ============================================================
+let zoom = 1;
+let cameraX = 0;
+let cameraY = 0;
+let isDragging = false;
+let dragStartX = 0, dragStartY = 0;
+let cameraStartX = 0, cameraStartY = 0;
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    zoom = Math.max(0.3, Math.min(3, zoom * delta));
+});
+
+canvas.addEventListener('mousedown', e => {
+    if (e.button === 2) {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        cameraStartX = cameraX;
+        cameraStartY = cameraY;
+        canvas.classList.add('dragging');
+    }
+});
+
+canvas.addEventListener('mousemove', e => {
+    if (isDragging) {
+        cameraX = cameraStartX + (e.clientX - dragStartX) / zoom;
+        cameraY = cameraStartY + (e.clientY - dragStartY) / zoom;
+    }
+});
+
+canvas.addEventListener('mouseup', e => {
+    if (e.button === 2) {
+        isDragging = false;
+        canvas.classList.remove('dragging');
+    }
+});
+
+canvas.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (placingHouse) toggleHouseMode();
+    if (placingFarm) toggleFarmMode();
+});
+
+function zoomIn() { zoom = Math.min(3, zoom * 1.2); }
+function zoomOut() { zoom = Math.max(0.3, zoom / 1.2); }
+function resetZoom() { zoom = 1; cameraX = 0; cameraY = 0; }
+
+// ============================================================
+//  УТИЛИТЫ
+// ============================================================
+function formatNum(n) {
+    if (n === undefined || n === null || isNaN(n)) return '0';
+    if (n < 1000) return Math.floor(n).toString();
+    if (n < 1e6) return (n/1e3).toFixed(1) + 'K';
+    if (n < 1e9) return (n/1e6).toFixed(2) + 'M';
+    if (n < 1e12) return (n/1e9).toFixed(2) + 'B';
+    return (n/1e12).toFixed(2) + 'T';
+}
+
+function getChopTime() {
+    return Math.max(300, 3000 - (state.upgrades.chopSpeed || 0) * 200);
+}
+
+function getWalkSpeed() {
+    return 2.5 + (state.upgrades.walkSpeed || 0) * 0.2;
+}
+
+function getLogPrice() {
+    return (30 + (state.upgrades.logPrice || 0) * 5) * state.eventBonus.price;
+}
+
+function getWorkerCost() {
+    const discount = Math.max(0.3, 1 - (state.upgrades.workerDiscount || 0) * 0.08);
+    return Math.floor(50 * Math.pow(1.4, state.workerCount || 0) * discount);
+}
+
+function getHouseCost() {
+    const discount = Math.max(0.3, 1 - (state.upgrades.houseDiscount || 0) * 0.08);
+    return Math.floor(200 * Math.pow(1.5, state.houseCount || 0) * discount);
+}
+
+function getFarmCost() {
+    return Math.floor(1000 * Math.pow(1.6, state.farmCount || 0));
+}
+
+function getUpgradeCost(key) {
+    const u = UPGRADES[key];
+    return Math.floor(u.baseCost * Math.pow(u.costMult, state.upgrades[key] || 0));
+}
+
+function getFarmEcoPerSec() {
+    return 0.5 + (state.upgrades.ecoYield || 0) * 0.1;
+}
+
+// ============================================================
+//  НОРМАЛИЗАЦИЯ СОСТОЯНИЯ (заполняет недостающие поля)
+// ============================================================
+function normalizeState() {
+    // Гарантируем наличие всех полей
+    if (!Array.isArray(state.houses)) state.houses = [];
+    if (!Array.isArray(state.treeFarms)) state.treeFarms = [];
+    if (!Array.isArray(state.trees)) state.trees = [];
+    if (!Array.isArray(state.workers)) state.workers = [];
+    if (!Array.isArray(state.achievements)) state.achievements = [];
+    
+    if (typeof state.money !== 'number' || isNaN(state.money)) state.money = 250;
+    if (typeof state.ecoPoints !== 'number' || isNaN(state.ecoPoints)) state.ecoPoints = 0;
+    if (typeof state.totalWood !== 'number' || isNaN(state.totalWood)) state.totalWood = 0;
+    if (typeof state.prestigeMultiplier !== 'number' || isNaN(state.prestigeMultiplier)) state.prestigeMultiplier = 1;
+    if (typeof state.planet !== 'number') state.planet = 0;
+    if (typeof state.maxTrees !== 'number') state.maxTrees = 50;
+    if (typeof state.treesChoppedThisPlanet !== 'number') state.treesChoppedThisPlanet = 0;
+    if (typeof state.workerCount !== 'number') state.workerCount = state.workers.length;
+    if (typeof state.houseCount !== 'number') state.houseCount = state.houses.length;
+    if (typeof state.farmCount !== 'number') state.farmCount = state.treeFarms.length;
+    if (typeof state.prestigeCount !== 'number') state.prestigeCount = 0;
+    
+    // Гарантируем наличие всех улучшений
+    if (!state.upgrades || typeof state.upgrades !== 'object') {
+        state.upgrades = {};
+    }
+    for (const key in UPGRADES) {
+        if (typeof state.upgrades[key] !== 'number' || isNaN(state.upgrades[key])) {
+            state.upgrades[key] = 0;
+        }
+    }
+    
+    // Гарантируем наличие eventBonus
+    if (!state.eventBonus || typeof state.eventBonus !== 'object') {
+        state.eventBonus = { wood: 1, price: 1, treeRegen: 1 };
+    }
+    if (typeof state.eventBonus.wood !== 'number') state.eventBonus.wood = 1;
+    if (typeof state.eventBonus.price !== 'number') state.eventBonus.price = 1;
+    if (typeof state.eventBonus.treeRegen !== 'number') state.eventBonus.treeRegen = 1;
+    
+    // Проверяем дома и рабочих
+    if (state.houses.length === 0) {
+        state.houses.push({ x: 0, y: 0, logs: 0 });
+        state.houseCount = 1;
+    }
+    if (state.workers.length === 0 && state.houses.length > 0) {
+        state.workers.push({
+            x: state.houses[0].x, y: state.houses[0].y,
+            home: state.houses[0], target: null,
+            state: 'idle', chopProgress: 0, carryingLog: false
+        });
+        state.workerCount = 1;
+    }
+    
+    // Проверяем питомники
+    if (state.farmCount !== state.treeFarms.length) {
+        state.farmCount = state.treeFarms.length;
+    }
+}
+
+// ============================================================
+//  ГЕНЕРАЦИЯ ДЕРЕВЬЕВ
+// ============================================================
+function generateTrees() {
+    state.trees = [];
+    const biome = BIOMES[state.planet];
+    const worldSize = 2000 + state.planet * 500;
+    
+    for (let i = 0; i < state.maxTrees; i++) {
+        let x, y, attempts = 0, ok;
+        do {
+            x = Math.random() * worldSize - worldSize / 2;
+            y = Math.random() * worldSize - worldSize / 2;
+            ok = Math.hypot(x, y) < worldSize / 2 - 50;
+            attempts++;
+        } while (!ok && attempts < 30);
+        state.trees.push({ x, y, health: 100, maxHealth: 100, emoji: biome.treeEmoji });
+    }
+}
+
+// ============================================================
+//  РАЗМЕЩЕНИЕ ЗДАНИЙ
+// ============================================================
+let placingHouse = false;
+let placingFarm = false;
+
+canvas.addEventListener('click', e => {
+    if (isDragging) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const clickX = (e.clientX - rect.left - canvas.width / 2) / zoom + cameraX;
+    const clickY = (e.clientY - rect.top - canvas.height / 2) / zoom + cameraY;
+    
+    if (placingHouse) {
+        if (state.houses.some(h => Math.hypot(clickX - h.x, clickY - h.y) < 60)) {
+            showEvent('Слишком близко к другому дому!');
+            return;
+        }
+        const cost = getHouseCost();
+        if (state.money >= cost) {
+            state.money -= cost;
+            state.houseCount++;
+            state.houses.push({ x: clickX, y: clickY, logs: 0 });
+            placingHouse = false;
+            canvas.classList.remove('placing');
+            updateUI();
+        }
+    } else if (placingFarm) {
+        if (state.treeFarms.some(f => Math.hypot(clickX - f.x, clickY - f.y) < 60)) {
+            showEvent('Слишком близко к другому питомнику!');
+            return;
+        }
+        const cost = getFarmCost();
+        if (state.money >= cost) {
+            state.money -= cost;
+            state.farmCount++;
+            state.treeFarms.push({ x: clickX, y: clickY });
+            placingFarm = false;
+            canvas.classList.remove('placing');
+            updateUI();
+        }
+    }
+});
+
+function toggleHouseMode() {
+    const cost = getHouseCost();
+    if (state.money < cost) { showEvent('Недостаточно денег! 💸'); return; }
+    placingHouse = !placingHouse;
+    placingFarm = false;
+    canvas.classList.toggle('placing', placingHouse);
+    document.getElementById('houseBtn').classList.toggle('active', placingHouse);
+    document.getElementById('farmBtn').classList.remove('active');
+}
+
+function toggleFarmMode() {
+    const cost = getFarmCost();
+    if (state.money < cost) { showEvent('Недостаточно денег! 💸'); return; }
+    placingFarm = !placingFarm;
+    placingHouse = false;
+    canvas.classList.toggle('placing', placingFarm);
+    document.getElementById('farmBtn').classList.toggle('active', placingFarm);
+    document.getElementById('houseBtn').classList.remove('active');
+}
+
+// ============================================================
+//  НАНЯТЬ ЛЕСОРУБА
+// ============================================================
+function hireWorker() {
+    const cost = getWorkerCost();
+    if (state.money >= cost && state.houses.length > 0) {
+        state.money -= cost;
+        state.workerCount++;
+        const home = state.houses[Math.floor(Math.random() * state.houses.length)];
+        state.workers.push({
+            x: home.x, y: home.y, home: home, target: null,
+            state: 'idle', chopProgress: 0, carryingLog: false
+        });
+        updateUI();
+    } else if (state.houses.length === 0) {
+        showEvent('Сначала построй дом! 🏠');
+    }
+}
+
+// ============================================================
+//  ПОКУПКА УЛУЧШЕНИЯ
+// ============================================================
+function buyUpgrade(key) {
+    const u = UPGRADES[key];
+    if ((state.upgrades[key] || 0) >= u.maxLevel) return;
+    const cost = getUpgradeCost(key);
+    if (state.money >= cost) {
+        state.money -= cost;
+        state.upgrades[key] = (state.upgrades[key] || 0) + 1;
+        updateUI();
+    }
+}
+
+// ============================================================
+//  ВСПЛЫВАЮЩИЙ ТЕКСТ
+// ============================================================
+let floatingTexts = [];
+function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 60 });
+}
+
+function showEvent(text, color = '#ff9800') {
+    const bar = document.getElementById('event-bar');
+    bar.textContent = text;
+    bar.style.background = color;
+    bar.style.display = 'block';
+    clearTimeout(bar._timeout);
+    bar._timeout = setTimeout(() => bar.style.display = 'none', 4000);
+}
+
+// ============================================================
+//  ОБНОВЛЕНИЕ ИГРЫ
+// ============================================================
+function update(dt) {
+    const dtSec = dt / 1000;
+    const chopTime = getChopTime();
+    const walkSpeed = getWalkSpeed();
+    const logPrice = getLogPrice();
+    
+    // Начисление эко-очков от питомников
+    if (state.treeFarms.length > 0) {
+        const ecoPerSec = getFarmEcoPerSec() * state.treeFarms.length;
+        state.ecoPoints += ecoPerSec * dtSec;
+    }
+    
+    state.workers.forEach(w => {
+        switch (w.state) {
+            case 'idle':
+                if (state.trees.length > 0) {
+                    let nearest = null, minDist = Infinity;
+                    state.trees.forEach(t => {
+                        const d = Math.hypot(w.x - t.x, w.y - t.y);
+                        if (d < minDist) { minDist = d; nearest = t; }
+                    });
+                    w.target = nearest;
+                    w.state = 'moving_to_tree';
+                }
+                break;
+                
+            case 'moving_to_tree':
+                if (!w.target || !state.trees.includes(w.target)) {
+                    w.state = 'idle'; break;
+                }
+                moveTowards(w, w.target.x, w.target.y, walkSpeed);
+                if (Math.hypot(w.x - w.target.x, w.y - w.target.y) < 20) {
+                    w.state = 'chopping';
+                    w.chopProgress = 0;
+                }
+                break;
+                
+            case 'chopping':
+                if (!w.target || !state.trees.includes(w.target)) {
+                    w.state = 'idle'; break;
+                }
+                w.chopProgress += dt;
+                w.x = w.target.x + (Math.random() - 0.5) * 4;
+                w.y = w.target.y + 15 + (Math.random() - 0.5) * 4;
+                
+                if (w.chopProgress >= chopTime) {
+                    const idx = state.trees.indexOf(w.target);
+                    if (idx > -1) state.trees.splice(idx, 1);
+                    state.treesChoppedThisPlanet++;
+                    state.totalWood++;
+                    w.carryingLog = true;
+                    w.state = 'moving_to_house';
+                }
+                break;
+                
+            case 'moving_to_house':
+                let nearestHouse = null, minDist = Infinity;
+                state.houses.forEach(h => {
+                    const d = Math.hypot(w.x - h.x, w.y - h.y);
+                    if (d < minDist) { minDist = d; nearestHouse = h; }
+                });
+                w.home = nearestHouse;
+                
+                if (w.home) {
+                    moveTowards(w, w.home.x, w.home.y, walkSpeed * 1.2);
+                    if (Math.hypot(w.x - w.home.x, w.y - w.home.y) < 20) {
+                        const earned = logPrice * state.prestigeMultiplier * state.eventBonus.wood;
+                        state.money += earned;
+                        w.home.logs++;
+                        w.carryingLog = false;
+                        addFloatingText(w.home.x, w.home.y - 20, '+$' + formatNum(earned), '#90EE90');
+                        w.state = 'idle';
+                    }
+                } else {
+                    w.state = 'idle';
+                }
+                break;
+        }
+    });
+    
+    // Восстановление деревьев
+    if (state.trees.length < state.maxTrees && Math.random() < 0.02 * state.eventBonus.treeRegen * dtSec * 60) {
+        const biome = BIOMES[state.planet];
+        const worldSize = 2000 + state.planet * 500;
+        let x, y, attempts = 0, ok;
+        do {
+            x = Math.random() * worldSize - worldSize / 2;
+            y = Math.random() * worldSize - worldSize / 2;
+            ok = Math.hypot(x, y) < worldSize / 2 - 50;
+            attempts++;
+        } while (!ok && attempts < 20);
+        if (ok) state.trees.push({ x, y, health: 100, maxHealth: 100, emoji: biome.treeEmoji });
+    }
+    
+    // Переход на следующую планету
+    if (state.treesChoppedThisPlanet >= state.maxTrees && state.planet < BIOMES.length - 1) {
+        state.planet++;
+        state.maxTrees = state.planet === 0 ? 50 : 1000 + (state.planet - 1) * 1000;
+        state.treesChoppedThisPlanet = 0;
+        const planetBonus = 5 + state.planet * 5;
+        state.ecoPoints += planetBonus;
+        addFloatingText(0, 0, '+' + planetBonus + ' 🌱', '#90EE90');
+        generateTrees();
+        showEvent('🚀 Новая планета: ' + BIOMES[state.planet].name + '! +' + planetBonus + ' эко', '#4CAF50');
+    }
+    
+    // Случайные события
+    if (Math.random() < 0.0003 * dtSec * 60) {
+        const event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+        event.effect(state);
+        showEvent(event.name + ' — ' + event.desc, event.color);
+    }
+    
+    // Достижения
+    for (const ach of ACHIEVEMENTS) {
+        if (!state.achievements.includes(ach.id) && ach.check(state)) {
+            state.achievements.push(ach.id);
+            showEvent('🏆 Достижение: ' + ach.name, '#ffd700');
+        }
+    }
+    
+    floatingTexts.forEach(ft => { ft.y -= 1; ft.life--; });
+    floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+    
+    state.lastTick = performance.now();
+}
+
+function moveTowards(obj, tx, ty, speed) {
+    const dx = tx - obj.x;
+    const dy = ty - obj.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 0) {
+        obj.x += (dx / dist) * speed;
+        obj.y += (dy / dist) * speed;
+    }
+}
+
+// ============================================================
+//  ОТРИСОВКА
+// ============================================================
+function draw() {
+    const biome = BIOMES[state.planet];
+    const worldSize = 2000 + state.planet * 500;
+    
+    const baseTreeSize = 28;
+    const treeSize = Math.max(8, baseTreeSize / Math.sqrt(state.maxTrees / 50));
+    const houseSize = treeSize * 1.3;
+    const workerSize = treeSize * 0.9;
+    const farmSize = treeSize * 1.2;
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-cameraX, -cameraY);
+    
+    const grad = ctx.createRadialGradient(0, 0, 50, 0, 0, worldSize / 2);
+    grad.addColorStop(0, biome.bgColor);
+    grad.addColorStop(1, '#1a3a1a');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, worldSize / 2, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.font = `${treeSize}px Arial`;
+    ctx.textAlign = 'center';
+    state.trees.forEach(t => {
+        ctx.fillText(t.emoji, t.x, t.y);
+    });
+    
+    ctx.font = `${farmSize}px Arial`;
+    state.treeFarms.forEach(f => {
+        ctx.fillText('🌱', f.x, f.y);
+    });
+    
+    ctx.font = `${houseSize}px Arial`;
+    state.houses.forEach(h => {
+        ctx.fillText('🏠', h.x, h.y);
+        if (h.logs > 0) {
+            ctx.font = `bold ${Math.max(10, treeSize * 0.5)}px Arial`;
+            ctx.fillStyle = 'white';
+            ctx.fillText('🪵' + h.logs, h.x, h.y + houseSize * 0.7);
+            ctx.font = `${houseSize}px Arial`;
+        }
+    });
+    
+    ctx.font = `${workerSize}px Arial`;
+    state.workers.forEach(w => {
+        let emoji = '👷';
+        if (w.state === 'chopping') emoji = '🪓';
+        if (w.carryingLog) emoji = '🧍';
+        ctx.fillText(emoji, w.x, w.y);
+        
+        if (w.carryingLog) {
+            ctx.font = `${Math.max(8, workerSize * 0.6)}px Arial`;
+            ctx.fillText('🪵', w.x, w.y - workerSize * 0.5);
+            ctx.font = `${workerSize}px Arial`;
+        }
+        
+        if (w.state === 'chopping' && w.target) {
+            const progress = w.chopProgress / getChopTime();
+            ctx.fillStyle = 'red';
+            ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30, 4);
+            ctx.fillStyle = 'lime';
+            ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30 * progress, 4);
+        }
+    });
+    
+    ctx.restore();
+    
+    ctx.font = 'bold 16px Arial';
+    floatingTexts.forEach(ft => {
+        ctx.globalAlpha = ft.life / 60;
+        ctx.fillStyle = ft.color;
+        const screenX = (ft.x - cameraX) * zoom + canvas.width / 2;
+        const screenY = (ft.y - cameraY) * zoom + canvas.height / 2;
+        ctx.fillText(ft.text, screenX, screenY);
+    });
+    ctx.globalAlpha = 1;
+}
+
+// ============================================================
+//  UI
+// ============================================================
+function renderBuildings() {
+    const container = document.getElementById('tab-buildings');
+    container.innerHTML = `
+        <div class="building">
+            <div class="building-header">
+                <span class="building-name">🏠 Купить дом</span>
+                <span class="building-count">x${state.houses.length}</span>
+            </div>
+            <div class="building-desc">Размести дом на карте, чтобы лесорубы могли работать</div>
+            <button class="buy-btn ${placingHouse ? 'active' : ''}" id="houseBtn" ${state.money < getHouseCost() ? 'disabled' : ''} onclick="toggleHouseMode()">
+                ${placingHouse ? 'Кликни по карте для размещения' : `Купить дом — $${formatNum(getHouseCost())}`}
+            </button>
+        </div>
+        
+        <div class="building">
+            <div class="building-header">
+                <span class="building-name">👷 Нанять лесоруба</span>
+                <span class="building-count">x${state.workers.length}</span>
+            </div>
+            <div class="building-desc">Лесорубы автоматически рубят деревья и несут брёвна домой</div>
+            <button class="buy-btn" ${state.money < getWorkerCost() || state.houses.length === 0 ? 'disabled' : ''} onclick="hireWorker()">
+                ${state.houses.length === 0 ? 'Сначала построй дом' : `Нанять — $${formatNum(getWorkerCost())}`}
+            </button>
+        </div>
+        
+        <div class="building">
+            <div class="building-header">
+                <span class="building-name">🌱 Питомник</span>
+                <span class="building-count">x${state.treeFarms.length}</span>
+            </div>
+            <div class="building-desc">Генерирует <b>${getFarmEcoPerSec().toFixed(1)} эко/с</b> каждый. Нужен для престижа!</div>
+            <button class="buy-btn ${placingFarm ? 'active' : ''}" id="farmBtn" ${state.money < getFarmCost() ? 'disabled' : ''} onclick="toggleFarmMode()">
+                ${placingFarm ? 'Кликни по карте для размещения' : `Купить питомник — $${formatNum(getFarmCost())}`}
+            </button>
+        </div>
+    `;
+}
+
+function renderUpgrades() {
+    const container = document.getElementById('tab-upgrades');
+    container.innerHTML = '';
+    
+    for (const key in UPGRADES) {
+        const u = UPGRADES[key];
+        const cost = getUpgradeCost(key);
+        const currentLevel = state.upgrades[key] || 0;
+        const maxed = currentLevel >= u.maxLevel;
+        
+        const div = document.createElement('div');
+        div.className = 'upgrade';
+        div.innerHTML = `
+            <div class="upgrade-info">
+                <div class="upgrade-name">${u.name}</div>
+                <div class="upgrade-desc">${u.desc}</div>
+                <div class="upgrade-level">Уровень: ${currentLevel}/${u.maxLevel}</div>
+            </div>
+            <button class="upgrade-btn ${maxed ? 'maxed' : ''}" 
+                    onclick="buyUpgrade('${key}')" 
+                    ${maxed || state.money < cost ? 'disabled' : ''}>
+                ${maxed ? 'МАКС' : '$' + formatNum(cost)}
+            </button>
+        `;
+        container.appendChild(div);
+    }
+}
+
+function renderPrestige() {
+    const container = document.getElementById('tab-prestige');
+    const ecoForPrestige = Math.floor(state.ecoPoints / 10);
+    const multiplierGain = 1 + ecoForPrestige * 0.1;
+    
+    container.innerHTML = `
+        <div class="building">
+            <div class="building-name" style="font-size:16px;color:#ffd700">🌟 Эко-престиж</div>
+            <div class="building-desc">Сбрось прогресс, но получи постоянный множитель ко всему доходу.</div>
+            <div class="stat-line">Текущий множитель: <b>x${state.prestigeMultiplier.toFixed(2)}</b></div>
+            <div class="stat-line">Эко-очков: <b>${state.ecoPoints.toFixed(1)}</b></div>
+            <div class="stat-line">Доступно для обмена: <b>${ecoForPrestige}</b> (даст x${multiplierGain.toFixed(2)})</div>
+            <div class="stat-line">Совершено престижей: <b>${state.prestigeCount}</b></div>
+            <button class="buy-btn prestige-btn" ${ecoForPrestige < 1 ? 'disabled' : ''} onclick="doPrestige()">
+                🌟 Престиж (нужно 10 Эко-очков)
+            </button>
+            <div style="margin-top:10px;font-size:11px;color:#aaa">
+                💡 Строй питомники 🌱 чтобы получать эко-очки. Чем больше накопишь — тем сильнее бонус.
+            </div>
+        </div>
+        
+        <div class="building">
+            <div class="building-name">📊 Статистика</div>
+            <div class="stat-line">Всего срублено: <b>${formatNum(state.totalWood)}</b></div>
+            <div class="stat-line">Доход: <b>$${formatNum(getIncomePerSec())}/с</b></div>
+            <div class="stat-line">Эко-доход: <b>${(getFarmEcoPerSec() * state.treeFarms.length).toFixed(1)}/с</b></div>
+            <div class="stat-line">Достижений: <b>${state.achievements.length}/${ACHIEVEMENTS.length}</b></div>
+        </div>
+        
+        <div class="building">
+            <div class="building-name">💾 Сохранение</div>
+            <button class="buy-btn" onclick="saveGame()">Сохранить вручную</button>
+            <button class="buy-btn" onclick="if(confirm('Сбросить весь прогресс?')){localStorage.removeItem('forestTycoon');location.reload();}" style="background:#f44336;margin-top:5px">
+                🗑 Сбросить игру
+            </button>
+            <div class="stat-line" style="margin-top:8px">Автосохранение каждые 30 сек</div>
+        </div>
+    `;
+}
+
+function doPrestige() {
+    const ecoForPrestige = Math.floor(state.ecoPoints / 10);
+    if (ecoForPrestige < 1) return;
+    if (!confirm(`Получить множитель x${(1 + ecoForPrestige * 0.1).toFixed(2)} и сбросить прогресс?`)) return;
+    
+    state.prestigeMultiplier *= (1 + ecoForPrestige * 0.1);
+    state.prestigeCount++;
+    state.money = 250;
+    state.ecoPoints = 0;
+    state.workers = [];
+    state.houses = [];
+    state.treeFarms = [];
+    state.workerCount = 0;
+    state.houseCount = 0;
+    state.farmCount = 0;
+    state.planet = 0;
+    state.maxTrees = 50;
+    state.treesChoppedThisPlanet = 0;
+    state.upgrades = { chopSpeed: 0, walkSpeed: 0, logPrice: 0, workerDiscount: 0, houseDiscount: 0, ecoYield: 0 };
+    generateTrees();
+    showEvent('🌟 Престиж! Множитель: x' + state.prestigeMultiplier.toFixed(2), '#9c27b0');
+    updateUI();
+}
+
+function renderAchievements() {
+    const container = document.getElementById('tab-achievements');
+    container.innerHTML = '';
+    
+    ACHIEVEMENTS.forEach(ach => {
+        const unlocked = state.achievements.includes(ach.id);
+        const div = document.createElement('div');
+        div.className = 'achievement' + (unlocked ? ' unlocked' : '');
+        div.innerHTML = `
+            <div class="achievement-icon">${ach.icon}</div>
+            <div class="achievement-info">
+                <div class="achievement-name">${ach.name}</div>
+                <div class="achievement-desc">${ach.desc}</div>
+            </div>
+            ${unlocked ? '<div style="color:#ffd700">✓</div>' : '<div style="color:#666">🔒</div>'}
+        `;
+        container.appendChild(div);
+    });
+}
+
+function getIncomePerSec() {
+    if (state.workers.length === 0 || state.trees.length === 0) return 0;
+    const chopTime = getChopTime();
+    const logPrice = getLogPrice();
+    const avgTime = (chopTime + 2000) / 1000;
+    return (state.workers.length / avgTime) * logPrice * state.prestigeMultiplier * state.eventBonus.wood;
+}
+
+function updateUI() {
+    document.getElementById('res-money').textContent = formatNum(state.money);
+    document.getElementById('res-eco').textContent = state.ecoPoints.toFixed(1);
+    document.getElementById('planet-name').textContent = BIOMES[state.planet].name;
+    document.getElementById('trees-left').textContent = state.trees.length;
+    document.getElementById('trees-chopped').textContent = state.treesChoppedThisPlanet;
+    document.getElementById('trees-total').textContent = state.maxTrees;
+    document.getElementById('income').textContent = '$' + formatNum(getIncomePerSec()) + '/с';
+    document.getElementById('eco-income').textContent = (getFarmEcoPerSec() * state.treeFarms.length).toFixed(1) + '/с';
+    
+    renderBuildings();
+    renderUpgrades();
+    renderPrestige();
+    renderAchievements();
+}
+
+// ============================================================
+//  ВКЛАДКИ
+// ============================================================
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+});
+
+// ============================================================
+//  СОХРАНЕНИЕ / ЗАГРУЗКА
+// ============================================================
+function saveGame() {
+    state.lastSave = Date.now();
+    localStorage.setItem('forestTycoon', JSON.stringify(state));
+}
+
+function loadGame() {
+    const saved = localStorage.getItem('forestTycoon');
+    if (saved) {
+        try {
+            const loaded = JSON.parse(saved);
+            // Глубокое слияние с дефолтным состоянием
+            state = {
+                ...DEFAULT_STATE,
+                ...loaded,
+                upgrades: { ...DEFAULT_STATE.upgrades, ...(loaded.upgrades || {}) },
+                eventBonus: { ...DEFAULT_STATE.eventBonus, ...(loaded.eventBonus || {}) },
+                houses: Array.isArray(loaded.houses) ? loaded.houses : [],
+                treeFarms: Array.isArray(loaded.treeFarms) ? loaded.treeFarms : [],
+                trees: Array.isArray(loaded.trees) ? loaded.trees : [],
+                workers: Array.isArray(loaded.workers) ? loaded.workers : [],
+                achievements: Array.isArray(loaded.achievements) ? loaded.achievements : []
+            };
+            
+            const offlineSec = (Date.now() - state.lastSave) / 1000;
+            if (offlineSec > 10 && offlineSec < 86400 * 7) {
+                const income = getIncomePerSec();
+                const ecoIncome = getFarmEcoPerSec() * state.treeFarms.length;
+                const offlineMoney = income * offlineSec * 0.5;
+                const offlineEco = ecoIncome * offlineSec * 0.5;
+                state.money += offlineMoney;
+                state.ecoPoints += offlineEco;
+                if (offlineMoney > 0 || offlineEco > 0) {
+                    setTimeout(() => showEvent(`💤 Оффлайн: +$${formatNum(offlineMoney)} +${offlineEco.toFixed(1)}🌱`, '#2196F3'), 500);
+                }
+            }
+        } catch(e) { 
+            console.error('Load error', e);
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+    }
+    
+    // Нормализация после загрузки
+    normalizeState();
+    generateTrees();
+}
+
+// ============================================================
+//  ИГРОВОЙ ЦИКЛ
+// ============================================================
+let lastUIRender = 0;
+function gameLoop(now) {
+    const dt = Math.min(now - state.lastTick, 100);
+    update(dt);
+    draw();
+    
+    if (now - lastUIRender > 500) {
+        updateUI();
+        lastUIRender = now;
+    }
+    
+    requestAnimationFrame(gameLoop);
+}
+
+setInterval(saveGame, 30000);
+
+function initGame() {
+    loadGame();
+    updateUI();
+    requestAnimationFrame(gameLoop);
+}
+
+initGame();
+</script>
+</body>
+</html>
