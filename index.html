@@ -2,658 +2,2014 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🌳 Forest Tycoon: Lumber Empire</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05081a">
+<title>Forest Tycoon · Lumber Empire</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: #fff; font-family: 'Segoe UI', Arial, sans-serif; height: 100vh; overflow: hidden; touch-action: none; }
-body { display: flex; flex-direction: column; padding: 8px; }
-#header { text-align: center; padding: 8px; background: rgba(0,0,0,0.4); border-radius: 12px; margin-bottom: 8px; border: 1px solid #4a4a8a; flex-shrink: 0; }
-#header h1 { font-size: 16px; color: #ffd700; margin-bottom: 6px; }
-.resources { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 12px; }
-.resource { background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); }
-.resource b { color: #ffd700; }
-.planet-progress { height: 6px; background: rgba(0,0,0,0.4); border-radius: 3px; margin-top: 6px; overflow: hidden; }
-.planet-progress-fill { height: 100%; background: linear-gradient(90deg, #4CAF50, #ffd700); border-radius: 3px; transition: width 0.3s; }
-#main { display: flex; gap: 8px; flex: 1; min-height: 0; overflow: hidden; }
-#canvas-wrap { position: relative; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 12px; border: 1px solid #4a4a8a; flex: 1; min-width: 0; display: flex; flex-direction: column; }
-canvas { border-radius: 8px; cursor: grab; background: radial-gradient(circle at 50% 50%, #90EE90, #2d5016); flex: 1; width: 100%; height: 100%; display: block; min-height: 0; }
-canvas.placing { cursor: crosshair; }
-canvas.dragging { cursor: grabbing; }
-#zoom-controls { position: absolute; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 4px; }
-.zoom-btn { width: 40px; height: 40px; background: rgba(0,0,0,0.7); border: 2px solid #ffd700; color: white; font-size: 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
-.zoom-btn:active { background: rgba(255,215,0,0.3); }
-#cancel-btn { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; background: rgba(255,0,0,0.8); border: 2px solid #fff; color: white; font-size: 22px; border-radius: 8px; cursor: pointer; display: none; align-items: center; justify-content: center; touch-action: manipulation; }
-#cancel-btn.visible { display: flex; }
-#panel { width: 320px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid #4a4a8a; padding: 10px; display: flex; flex-direction: column; min-height: 0; flex-shrink: 0; }
-.tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; flex-shrink: 0; }
-.tab { flex: 1; min-width: 50px; padding: 8px 4px; background: rgba(255,255,255,0.1); border: none; color: white; border-radius: 6px; cursor: pointer; font-size: 11px; transition: 0.2s; touch-action: manipulation; }
-.tab:active { background: rgba(255,255,255,0.2); }
-.tab.active { background: #ff9800; }
-.tab-content { display: none; overflow-y: auto; flex: 1; min-height: 0; padding-right: 4px; }
-.tab-content.active { display: block; }
-.building, .upgrade, .achievement { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.15); }
-.building-header { display: flex; justify-content: space-between; align-items: center; }
-.building-name { font-weight: bold; font-size: 13px; }
-.building-count { color: #90EE90; font-size: 11px; }
-.building-desc { font-size: 10px; color: #aaa; margin: 3px 0; }
-.buy-btn { background: #4CAF50; color: white; border: none; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; width: 100%; margin-top: 4px; touch-action: manipulation; min-height: 40px; }
-.buy-btn:active:not(:disabled) { background: #45a049; }
-.buy-btn:disabled { background: #555; cursor: not-allowed; opacity: 0.5; }
-.buy-btn.active { background: #ff9800; }
-.upgrade { display: flex; justify-content: space-between; align-items: center; }
-.upgrade-info { flex: 1; }
-.upgrade-name { font-weight: bold; font-size: 12px; }
-.upgrade-desc { font-size: 10px; color: #aaa; margin: 2px 0; }
-.upgrade-level { font-size: 10px; color: #90EE90; }
-.upgrade-btn { background: #ff9800; padding: 8px 10px; font-size: 12px; margin: 0; min-width: 70px; touch-action: manipulation; min-height: 40px; }
-.upgrade-btn:active:not(:disabled) { background: #e68900; }
-.upgrade-btn:disabled { background: #555; }
-.upgrade-btn.maxed { background: #9c27b0; }
-.worker-card { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.15); }
-.worker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.worker-name { font-weight: bold; font-size: 13px; color: #ffd700; }
-.worker-status { font-size: 10px; color: #aaa; }
-.stat-bar-container { margin: 3px 0; }
-.stat-bar-label { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
-.stat-bar { height: 6px; background: rgba(0,0,0,0.4); border-radius: 3px; overflow: hidden; margin-top: 2px; }
-.stat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
-.fire-btn { background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 10px; margin-top: 4px; }
-.fire-btn:active { background: #d32f2f; }
-.achievement { display: flex; align-items: center; gap: 8px; opacity: 0.4; }
-.achievement.unlocked { opacity: 1; border-color: #ffd700; background: rgba(255,215,0,0.1); }
-.achievement-icon { font-size: 24px; }
-.achievement-info { flex: 1; }
-.achievement-name { font-weight: bold; font-size: 12px; }
-.achievement-desc { font-size: 10px; color: #aaa; }
-.legacy-section { background: rgba(156,39,176,0.15); border: 1px solid #9c27b0; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
-.legacy-title { color: #ce93d8; font-weight: bold; font-size: 12px; margin-bottom: 6px; text-align: center; }
-.legacy-locked { text-align: center; color: #aaa; font-size: 11px; padding: 20px; }
-#event-bar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,152,0,0.95); color: white; padding: 8px 16px; border-radius: 8px; font-weight: bold; z-index: 100; display: none; animation: slideDown 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.5); max-width: 90%; text-align: center; font-size: 13px; }
-@keyframes slideDown { from { top: -50px; } to { top: 10px; } }
-.prestige-btn { background: linear-gradient(135deg, #9c27b0, #e91e63); padding: 10px 16px; font-size: 13px; margin-top: 8px; width: 100%; }
-.stat-line { font-size: 11px; color: #aaa; margin: 3px 0; }
-.stat-line b { color: #fff; }
-#controls-hint { text-align: center; margin-top: 6px; font-size: 10px; color: #aaa; padding: 0 8px; flex-shrink: 0; }
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
-::-webkit-scrollbar-thumb { background: #4a4a8a; border-radius: 3px; }
-@media (max-width: 700px) {
-    #main { flex-direction: column; }
-    #canvas-wrap { min-height: 300px; }
-    #panel { width: 100%; max-height: 40vh; }
-    #header h1 { font-size: 14px; }
-    .resources { font-size: 11px; }
+:root{
+  --void:#05081a;--deep:#0a1030;--surf:#131c42;--surf2:#1c2a5e;--line:#2b3a74;
+  --forest:#2f7d3a;--leaf:#5fbf4a;--moss:#8fd94f;
+  --amber:#ffb020;--gold:#ffd447;--ember:#ff6b2c;
+  --cyan:#35e0d0;--violet:#a855f7;--magenta:#ff4d9d;
+  --danger:#ff3b5c;--info:#3b9dff;
+  --warm:#f6ecd8;--cool:#8e9ac4;--dim:#5d6899;
+  --r:14px;--sh:0 10px 34px rgba(0,0,0,.6);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--void);color:var(--warm);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;cursor:grab;display:block}
+#cv.drag{cursor:grabbing}
+#cv.place{cursor:crosshair}
+#sky{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(1250px 780px at 8% -12%,rgba(168,85,247,.26),transparent 62%),
+   radial-gradient(1000px 680px at 96% 4%,rgba(53,224,208,.18),transparent 62%),
+   radial-gradient(1150px 900px at 50% 118%,rgba(47,125,58,.30),transparent 62%),
+   linear-gradient(172deg,#04061a 0%,#091030 44%,#0d1740 100%)}
+#grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#flash{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .55s ease;
+  background:radial-gradient(circle at 50% 50%,rgba(255,212,71,.55),rgba(53,224,208,.18) 44%,transparent 72%)}
+#flash.on{opacity:1;transition:opacity .07s ease}
+#floats{position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden}
+.flt{position:absolute;font-size:15px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.95);white-space:nowrap;will-change:transform,opacity}
+#err{position:absolute;left:50%;top:calc(142px + env(safe-area-inset-top));transform:translateX(-50%);z-index:95;display:none;
+  max-width:92vw;padding:10px 14px;border-radius:12px;background:#3a0d18;border:1px solid var(--danger);
+  color:#ffd7de;font-size:11.5px;font-weight:700;line-height:1.45;text-align:center}
+#err.on{display:block}
+
+#hud{position:absolute;top:0;left:0;right:0;z-index:24;padding:8px 10px 9px;
+  padding-top:calc(8px + env(safe-area-inset-top));
+  background:linear-gradient(180deg,rgba(4,6,26,.95),rgba(4,6,26,.70) 68%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hrow{display:flex;align-items:center;gap:6px}
+.chip{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:11px;
+  background:linear-gradient(158deg,var(--surf2),var(--surf));border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.chip svg{width:16px;height:16px;flex:0 0 auto;display:block}
+.chip .vv{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.money .vv{color:var(--gold)}.chip.eco .vv{color:var(--cyan)}.chip.crew .vv{color:var(--moss)}
+.chip.pop{animation:pop .36s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{0%{transform:scale(1)}42%{transform:scale(1.13)}100%{transform:scale(1)}}
+.ibtn{width:38px;height:34px;flex:0 0 auto;border:1px solid var(--line);border-radius:11px;
+  background:linear-gradient(158deg,var(--surf2),var(--surf));color:var(--warm);font-size:15px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.16s}
+.ibtn:active{transform:scale(.93)}
+.ibtn.off{color:var(--dim)}
+.ibtn.spd{width:auto;padding:0 9px;font-size:12px;font-weight:800;color:var(--amber);gap:3px}
+.pbar{margin-top:7px;height:7px;border-radius:99px;background:#0a1029;border:1px solid var(--line);overflow:hidden;position:relative}
+.pfill{height:100%;width:0%;border-radius:99px;transition:width .35s ease;
+  background:linear-gradient(90deg,var(--forest),var(--leaf) 44%,var(--moss) 72%,var(--gold));
+  box-shadow:0 0 14px rgba(143,217,79,.6)}
+.pbar::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);animation:sheen 2.6s linear infinite}
+@keyframes sheen{to{transform:translateX(100%)}}
+.hmeta{margin-top:5px;display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--cool);font-weight:600}
+.hmeta b{color:var(--warm)}.hmeta .pl{color:var(--gold)}
+
+#tools{position:absolute;right:10px;bottom:76px;z-index:22;display:flex;flex-direction:column;gap:8px;transition:opacity .25s,transform .25s}
+body.menu-open #tools{opacity:0;transform:translateX(28px);pointer-events:none}
+.zbtn{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);color:var(--warm);
+  background:linear-gradient(158deg,rgba(28,42,94,.96),rgba(17,25,58,.96));font-size:18px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--sh)}
+.zbtn:active{transform:scale(.92);border-color:var(--amber)}
+#cancel{background:linear-gradient(158deg,#ff3b5c,#c81e3c);border-color:#ff8098;display:none}
+#cancel.on{display:flex}
+#rush{position:relative;width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;
+  background:conic-gradient(var(--ember) var(--p,0%),rgba(17,25,58,.92) 0);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 26px rgba(255,107,44,.36)}
+#rush .in{width:50px;height:50px;border-radius:50%;background:linear-gradient(158deg,#22305f,#131c40);
+  border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--warm)}
+#rush .em{font-size:19px;line-height:1}
+#rush .lb{font-size:8px;font-weight:800;letter-spacing:.4px;color:var(--cool)}
+#rush.ready{animation:rp 1.9s ease-in-out infinite}
+#rush.ready .in{border-color:var(--ember);color:var(--gold)}
+#rush.act .in{background:linear-gradient(158deg,var(--ember),#c2410c);border-color:var(--gold);color:#fff}
+@keyframes rp{0%,100%{box-shadow:0 8px 26px rgba(255,107,44,.3)}50%{box-shadow:0 8px 36px rgba(255,176,32,.72)}}
+#rush:active{transform:scale(.94)}
+
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;max-height:58vh;
+  background:linear-gradient(180deg,rgba(9,15,42,.975),rgba(4,6,26,.99));
+  border-top:1px solid var(--line);box-shadow:0 -16px 44px rgba(0,0,0,.65);
+  transition:transform .34s cubic-bezier(.3,.9,.3,1);padding-bottom:env(safe-area-inset-bottom)}
+#panel.collapsed{transform:translateY(calc(100% - 46px - env(safe-area-inset-bottom)))}
+#ptoggle{height:46px;flex:0 0 auto;border:none;background:transparent;color:var(--warm);cursor:pointer;
+  font-size:12.5px;font-weight:800;letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:8px}
+#ptoggle .grip{width:34px;height:4px;border-radius:99px;background:var(--line)}
+#ptoggle .arw{color:var(--amber);font-size:11px;transition:transform .3s}
+#panel.collapsed #ptoggle .arw{transform:rotate(180deg)}
+.tabs{display:flex;flex:0 0 auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tab{flex:1;padding:9px 2px 8px;border:none;background:transparent;color:var(--dim);cursor:pointer;position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:700;transition:color .18s}
+.tab svg{width:19px;height:19px;display:block;transition:transform .2s}
+.tab.on{color:var(--gold)}
+.tab.on svg{transform:translateY(-1px) scale(1.1);filter:drop-shadow(0 0 7px rgba(255,212,71,.65))}
+.tab.on::after{content:"";position:absolute;left:16%;right:16%;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--gold))}
+.tab .badge{position:absolute;top:4px;right:calc(50% - 20px);min-width:15px;height:15px;border-radius:99px;background:var(--danger);
+  color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px}
+#pcontent{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 14px;
+  scrollbar-width:thin;scrollbar-color:var(--leaf) #0a1029}
+#pcontent::-webkit-scrollbar{width:7px}
+#pcontent::-webkit-scrollbar-track{background:#0a1029;border-radius:99px}
+#pcontent::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--forest),var(--leaf));border-radius:99px;border:1px solid #0a1029}
+#pcontent::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--leaf),var(--moss))}
+.pane{display:none;animation:fade .26s ease}
+.pane.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(162deg,rgba(28,42,94,.74),rgba(17,25,58,.74));border:1px solid var(--line);
+  border-radius:var(--r);padding:11px;margin-bottom:9px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac,var(--forest))}
+.card.h{--ac:var(--amber)}.card.w{--ac:var(--info)}.card.f{--ac:var(--leaf)}.card.b{--ac:var(--magenta)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.cname{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+.cname svg{width:19px;height:19px;flex:0 0 auto}
+.ccount{font-size:12px;font-weight:800;color:var(--moss);background:rgba(95,191,74,.14);border:1px solid rgba(95,191,74,.32);
+  padding:2px 8px;border-radius:99px;white-space:nowrap}
+.cdesc{font-size:11px;color:var(--cool);line-height:1.45;margin-bottom:9px}
+.cdesc b{color:var(--cyan)}
+.btn{width:100%;padding:12px;border:none;border-radius:11px;font-size:13.5px;font-weight:800;color:#08111f;cursor:pointer;
+  transition:transform .12s;letter-spacing:.2px}
+.btn:active{transform:scale(.975)}
+.btn.buy{background:linear-gradient(135deg,var(--moss),var(--leaf));box-shadow:0 5px 16px rgba(95,191,74,.28)}
+.btn.hire{background:linear-gradient(135deg,var(--gold),var(--amber));box-shadow:0 5px 16px rgba(255,176,32,.28)}
+.btn.place{background:linear-gradient(135deg,var(--ember),#e04e12);color:#fff}
+.btn.pres{background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;box-shadow:0 5px 18px rgba(168,85,247,.34)}
+.btn.save{background:linear-gradient(135deg,var(--info),#1d6fd0);color:#fff}
+.btn.wipe{background:linear-gradient(135deg,var(--danger),#c81e3c);color:#fff}
+.btn.cheat{background:linear-gradient(135deg,var(--cyan),#12a99b);color:#04231f}
+.btn.ghost{background:linear-gradient(135deg,#2b3a74,#1c2a5e);color:var(--warm);border:1px solid var(--line)}
+.btn:disabled{background:#232d55!important;color:var(--dim)!important;box-shadow:none!important;cursor:not-allowed}
+.btn+.btn{margin-top:7px}
+.urow{display:flex;align-items:center;gap:10px;background:linear-gradient(162deg,rgba(28,42,94,.68),rgba(17,25,58,.68));
+  border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:8px}
+.uinfo{flex:1;min-width:0}
+.uname{font-size:13px;font-weight:800;margin-bottom:2px}
+.udesc{font-size:10.5px;color:var(--cool);margin-bottom:3px}
+.ulvl{font-size:10px;font-weight:800;color:var(--moss)}
+.ubar{height:4px;border-radius:99px;background:#0a1029;margin-top:4px;overflow:hidden}
+.ubar i{display:block;height:100%;background:linear-gradient(90deg,var(--forest),var(--moss));border-radius:99px}
+.ubtn{flex:0 0 auto;min-width:78px;padding:10px 8px;border:none;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),var(--amber));color:#08111f}
+.ubtn:active{transform:scale(.95)}
+.ubtn:disabled{background:#232d55;color:var(--dim);cursor:not-allowed}
+.ubtn.max{background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff}
+.wcard{background:linear-gradient(162deg,rgba(28,42,94,.68),rgba(17,25,58,.68));border:1px solid var(--line);
+  border-radius:var(--r);padding:10px;margin-bottom:8px;cursor:pointer;transition:border-color .2s}
+.wcard:active{border-color:var(--gold)}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.wname{font-size:13.5px;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:6px}
+.wname svg{width:15px;height:15px}
+.wstat{font-size:10.5px;font-weight:700;color:var(--cool);text-align:right}
+.srow{margin-bottom:6px}
+.slab{display:flex;justify-content:space-between;font-size:10px;color:var(--cool);font-weight:700;margin-bottom:3px}
+.sbar{height:7px;border-radius:99px;background:#0a1029;overflow:hidden;border:1px solid #1a2450}
+.sbar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.wfoot{font-size:10px;color:var(--dim);font-weight:700;display:flex;justify-content:space-between}
+.wfoot b{color:var(--moss)}
+.arow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;margin-bottom:7px;
+  background:rgba(17,25,58,.58);border:1px solid #1e2850;opacity:.5;transition:.25s}
+.arow.got{opacity:1;background:linear-gradient(120deg,rgba(255,212,71,.15),rgba(168,85,247,.11));border-color:rgba(255,212,71,.44)}
+.aic{font-size:23px;line-height:1}
+.ainf{flex:1;min-width:0}
+.aname{font-size:12.5px;font-weight:800}
+.adesc{font-size:10.5px;color:var(--cool)}
+.achk{font-size:16px;color:var(--gold)}
+.stat-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--cool);padding:3px 0;font-weight:600}
+.stat-l b{color:var(--warm)}
+.sect{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--violet);text-align:center;margin:14px 0 8px}
+.hintline{font-size:10.5px;color:var(--dim);line-height:1.5;margin-top:8px;text-align:center}
+#hint{position:absolute;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;
+  font-size:10.5px;color:var(--cool);font-weight:600;background:rgba(4,6,26,.62);padding:5px 12px;border-radius:99px;
+  border:1px solid var(--line);pointer-events:none;white-space:nowrap;transition:opacity .3s}
+body.menu-open #hint{opacity:0}
+#toasts{position:absolute;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;
+  display:flex;flex-direction:column;gap:6px;align-items:center;width:min(94vw,420px);pointer-events:none}
+.toast{width:100%;padding:9px 13px;border-radius:12px;font-size:12.5px;font-weight:800;line-height:1.35;color:#08111f;
+  box-shadow:0 10px 30px rgba(0,0,0,.58);border:1px solid rgba(255,255,255,.3);text-align:center;
+  animation:tin .3s cubic-bezier(.2,1.5,.4,1)}
+.toast.out{animation:tout .3s ease forwards}
+@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-10px) scale(.96)}}
+#cheat{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(3,6,16,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#cheat.on{display:flex}
+.cbox{width:100%;max-width:390px;border-radius:18px;padding:18px;position:relative;
+  background:linear-gradient(162deg,#1b2a5e,#0e1738);border:1px solid var(--cyan);box-shadow:0 22px 60px rgba(0,0,0,.72)}
+.cbox h3{font-size:16px;color:var(--cyan);text-align:center;margin-bottom:13px}
+.cinput{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#070d20;color:var(--warm);
+  font-size:16px;font-weight:700;margin-bottom:10px;-webkit-user-select:text;user-select:text;touch-action:auto;-webkit-appearance:none;appearance:none}
+.cinput:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(53,224,208,.18)}
+.cclose{position:absolute;top:11px;right:11px;width:30px;height:30px;border-radius:50%;border:none;background:var(--danger);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.codes{margin-top:11px;font-size:10.5px;color:var(--cool);line-height:1.75;text-align:center}
+.codes b{color:var(--gold)}
+#boot{position:absolute;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(circle at 50% 45%,#12204a,#04061a 72%);transition:opacity .45s ease}
+#boot.gone{opacity:0;pointer-events:none}
+.spin{width:54px;height:54px;border-radius:50%;border:3px solid rgba(95,191,74,.18);border-top-color:var(--moss);border-right-color:var(--cyan);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#boot .bt{font-size:15px;font-weight:800;color:var(--gold);letter-spacing:.6px}
+#boot .bs{font-size:11.5px;color:var(--cool)}
+@media(max-width:420px){
+  .chip .vv{font-size:12px}.chip{padding:5px 6px;gap:4px}.chip svg{width:14px;height:14px}
+  .tab{font-size:8px}.tab svg{width:17px;height:17px}
+  #rush{width:54px;height:54px}#rush .in{width:45px;height:45px}
+  .zbtn{width:40px;height:40px;font-size:16px}
+  #hint{font-size:9.5px}
+}
+@media(min-width:880px){
+  #panel{left:auto;right:12px;bottom:12px;width:362px;max-height:calc(100vh - 132px);border-radius:18px;border:1px solid var(--line)}
+  #panel.collapsed{transform:translateY(calc(100% - 46px))}
+  #tools{bottom:auto;top:124px;right:388px}
+  body.menu-open #tools{opacity:1;transform:none;pointer-events:auto}
+  #hint{bottom:16px;left:16px;transform:none}
+  #toasts{top:112px}
 }
 </style>
 </head>
 <body>
+<div id="sky"></div>
+<canvas id="cv"></canvas>
+<div id="grain"></div>
+<div id="flash"></div>
+<div id="floats"></div>
+<div id="err"></div>
 
-<div id="header">
-    <h1>🌳 Forest Tycoon 🚀</h1>
-    <div class="resources">
-        <div class="resource">💰 $<b id="res-money">0</b></div>
-        <div class="resource">🌾 Эко: <b id="res-eco">0</b></div>
-    </div>
-    <div style="margin-top:6px; font-size:10px; color:#aaa;">
-        <b id="planet-name" style="color:#ffd700">Земля</b> | 
-        🪓<b id="trees-chopped">0</b>/<b id="trees-total">0</b> |
-        💵<b id="income" style="color:#90EE90">$0/с</b> |
-        🌾<b id="eco-income" style="color:#90EE90">0/с</b>
-    </div>
-    <div class="planet-progress"><div class="planet-progress-fill" id="planet-progress"></div></div>
+<div id="hud">
+  <div class="hrow">
+    <div class="chip money" id="chM">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#ffb020"/><circle cx="12" cy="12" r="6.4" fill="#ffd447"/><path d="M12 7.4v9.2M9.6 9.6h4.2a1.9 1.9 0 010 3.8H9.9h4.3a1.9 1.9 0 010 3.8H9.6" stroke="#8a5a10" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="vv" id="vM">0</span></div>
+    <div class="chip eco" id="chE">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 21V9" stroke="#35e0d0" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12c-4 0-6-2.6-6-6 3.6 0 6 1.9 6 6zM12 15c4 0 6-2.6 6-6-3.6 0-6 1.9-6 6z" fill="#35e0d0"/><path d="M12 8c0-3 1.6-5 3.4-5.6C15.9 5 14.4 7.4 12 8z" fill="#8fd94f"/></svg>
+      <span class="vv" id="vE">0</span></div>
+    <div class="chip crew" id="chC">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4.6 10.4a7.4 7.4 0 0114.8 0z" fill="#ff6b2c"/><rect x="3.2" y="10.2" width="17.6" height="2.3" rx="1.1" fill="#ffb020"/><path d="M6.4 21v-3.2a5.6 5.6 0 0111.2 0V21z" fill="#5fbf4a"/><circle cx="12" cy="15.4" r="2.5" fill="#ffdbac"/></svg>
+      <span class="vv" id="vC">1</span></div>
+    <button class="ibtn" id="bSnd" title="Звук">🔊</button>
+    <button class="ibtn spd" id="bSpd" title="Скорость игры"><span>⏩</span><span id="vSpd">x1</span></button>
+  </div>
+  <div class="pbar"><div class="pfill" id="pFill"></div></div>
+  <div class="hmeta">
+    <span class="pl" id="vPl">Земля #1</span>
+    <span>Срублено <b id="vTr">0/40</b></span>
+    <span>Доход <b id="vRate">$0/с</b></span>
+  </div>
 </div>
 
-<div id="event-bar"></div>
-
-<div id="main">
-    <div id="canvas-wrap">
-        <canvas id="game" width="500" height="500"></canvas>
-        <div id="zoom-controls">
-            <button class="zoom-btn" onclick="zoomIn()">+</button>
-            <button class="zoom-btn" onclick="zoomOut()">−</button>
-        </div>
-        <button id="cancel-btn" onclick="cancelPlacement()">✕</button>
-        <div id="controls-hint">👆 1 палец — движение | 👆👆 — zoom | Тап — разместить</div>
-    </div>
-
-    <div id="panel">
-        <div class="tabs">
-            <button class="tab active" data-tab="buildings">🏭</button>
-            <button class="tab" data-tab="workers">👷</button>
-            <button class="tab" data-tab="upgrades">⚡</button>
-            <button class="tab" data-tab="legacy">🌟</button>
-            <button class="tab" data-tab="prestige">♻️</button>
-            <button class="tab" data-tab="achievements">🏆</button>
-        </div>
-
-        <div id="tab-buildings" class="tab-content active"></div>
-        <div id="tab-workers" class="tab-content"></div>
-        <div id="tab-upgrades" class="tab-content"></div>
-        <div id="tab-legacy" class="tab-content"></div>
-        <div id="tab-prestige" class="tab-content"></div>
-        <div id="tab-achievements" class="tab-content"></div>
-    </div>
+<div id="tools">
+  <button id="rush" class="ready"><span class="in"><span class="em">⚡</span><span class="lb" id="rushLb">РЫВОК</span></span></button>
+  <button class="zbtn" id="zIn" title="Приблизить">+</button>
+  <button class="zbtn" id="zOut" title="Отдалить">−</button>
+  <button class="zbtn" id="zHome" title="К дому">⌖</button>
+  <button class="zbtn" id="bRestart" title="Начать заново">↻</button>
+  <button class="zbtn" id="cancel" title="Отменить размещение">✕</button>
 </div>
+
+<div id="hint">Тяни — вращать планету · колесо / щипок — zoom · тап — построить</div>
+
+<div id="panel" class="collapsed">
+  <button id="ptoggle"><span class="grip"></span><span id="pLabel">УПРАВЛЕНИЕ</span><span class="arw">▲</span></button>
+  <div class="tabs">
+    <button class="tab on" data-t="build"><svg viewBox="0 0 24 24" fill="none"><path d="M3 20V9.6L12 3l9 6.6V20z" fill="currentColor" opacity=".22"/><path d="M3 20V9.6L12 3l9 6.6V20" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="9" y="13" width="6" height="7" fill="currentColor"/></svg><span>Здания</span></button>
+    <button class="tab" data-t="crew"><svg viewBox="0 0 24 24" fill="none"><path d="M4.6 10.4a7.4 7.4 0 0114.8 0z" fill="currentColor"/><rect x="3.2" y="10.2" width="17.6" height="2.3" rx="1.1" fill="currentColor" opacity=".65"/><path d="M6.4 21v-3.2a5.6 5.6 0 0111.2 0V21z" fill="currentColor" opacity=".45"/></svg><span>Бригада</span></button>
+    <button class="tab" data-t="up"><svg viewBox="0 0 24 24" fill="none"><path d="M13.4 2L4 13.6h6.1L9.4 22 20 10.2h-6.4z" fill="currentColor"/></svg><span>Апгрейд</span></button>
+    <button class="tab" data-t="pres"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.4l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.6 6.2 20l1.5-6.5-5-4.4 6.6-.6z" fill="currentColor"/></svg><span>Престиж</span></button>
+    <button class="tab" data-t="ach"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h10v5.4a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 4.4H4.2v2A3.4 3.4 0 007 9.7M17 4.4h2.8v2a3.4 3.4 0 01-2.8 3.3" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 13.6h3.2V17h3v3.6H7.4V17h3z" fill="currentColor" opacity=".7"/></svg><span>Награды</span></button>
+  </div>
+  <div id="pcontent">
+    <div class="pane on" id="p-build"></div>
+    <div class="pane" id="p-crew"></div>
+    <div class="pane" id="p-up"></div>
+    <div class="pane" id="p-pres"></div>
+    <div class="pane" id="p-ach"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div id="cheat">
+  <div class="cbox">
+    <button class="cclose" id="cClose">✕</button>
+    <h3>СЕКРЕТНЫЙ КОД</h3>
+    <input class="cinput" id="cIn" type="text" placeholder="введите код…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button class="btn cheat" id="cGo">АКТИВИРОВАТЬ</button>
+    <div class="codes">
+      <b>money</b> — +$300 000 000 · <b>eco</b> — +5 000 эко<br>
+      <b>speed</b> — все апгрейды · <b>crew</b> — +10 лесорубов<br>
+      <b>trees</b> — новый лес · <b>planet</b> — перелёт · <b>reset</b> — сброс
+    </div>
+  </div>
+</div>
+
+<div id="boot"><div class="spin"></div><div class="bt">FOREST TYCOON</div><div class="bs">Пробуждаем планету…</div></div>
 
 <script>
-const WORKER_NAMES = ['Иван','Пётр','Алексей','Дмитрий','Сергей','Николай','Андрей','Михаил','Василий','Фёдор','Борис','Григорий','Тимофей','Степан','Егор','Матвей','Артём','Даниил','Кирилл','Максим','Олег','Виктор','Павел','Роман','Александр','Владимир','Константин','Илья','Антон','Геннадий','Леонид','Аркадий','Семён','Тарас','Кузьма','Прохор','Савелий','Ефим','Захар','Назар','Демьян','Фома','Платон','Тихон','Евсей','Лазарь','Мирон'];
+(function(){
+'use strict';
 
-const BIOMES = [
-    { name: 'Земля 🌍', treeEmoji: '🌲', mult: 1, bgColor: '#90EE90' },
-    { name: 'Тропики 🌴', treeEmoji: '🌴', mult: 1.5, bgColor: '#7CFC00' },
-    { name: 'Тайга ❄️', treeEmoji: '🌲', mult: 2.2, bgColor: '#B0E0E6' },
-    { name: 'Грибная 🍄', treeEmoji: '🍄', mult: 3.5, bgColor: '#DDA0DD' },
-    { name: 'Кристаллы 💎', treeEmoji: '💎', mult: 6, bgColor: '#87CEEB' }
+var bootEl=document.getElementById('boot');
+function killBoot(){
+  if(!bootEl)return;
+  bootEl.classList.add('gone');
+  var el=bootEl;bootEl=null;
+  setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el);},520);
+}
+var errEl=document.getElementById('err'),errT=0;
+function showErr(e){
+  var m=(e&&e.message)?e.message:String(e);
+  errEl.textContent='⚠ '+m;errEl.classList.add('on');
+  clearTimeout(errT);errT=setTimeout(function(){errEl.classList.remove('on');},5200);
+  killBoot();
+}
+window.addEventListener('error',function(ev){showErr(ev.message||'runtime error');});
+setTimeout(function(){if(bootEl){killBoot();showErr('Долгая инициализация');}},5000);
+
+function fin(v,d){return (typeof v==='number'&&isFinite(v))?v:d;}
+function clamp(v,a,b){v=fin(v,a);return v<a?a:(v>b?b:v);}
+function num(v,d){return fin(v,d);}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function mul(a,k){return [a[0]*k,a[1]*k,a[2]*k];}
+function len(a){return Math.hypot(a[0],a[1],a[2]);}
+function nrm(a){var l=len(a);if(!isFinite(l)||l<1e-9)return [0,1,0];return [a[0]/l,a[1]/l,a[2]/l];}
+function dirOf(t,p){var s=Math.sin(p);return [s*Math.cos(t),Math.cos(p),s*Math.sin(t)];}
+function ang(a,b){return Math.acos(clamp(dot(a,b),-1,1));}
+function syncTP(e){e.p=Math.acos(clamp(e.d[1],-1,1));e.t=Math.atan2(e.d[2],e.d[0]);}
+function stepToward(e,tgt,a){
+  a=fin(a,0);if(a<=0)return ang(e.d,tgt.d);
+  var A=ang(e.d,tgt.d);
+  if(A<1e-5){e.d=tgt.d.slice();syncTP(e);return 0;}
+  var f=Math.min(1,a/A),s=Math.sin(A);
+  if(s<1e-9){e.d=tgt.d.slice();syncTP(e);return 0;}
+  var k1=Math.sin((1-f)*A)/s,k2=Math.sin(f*A)/s;
+  e.d=nrm([e.d[0]*k1+tgt.d[0]*k2,e.d[1]*k1+tgt.d[1]*k2,e.d[2]*k1+tgt.d[2]*k2]);
+  syncTP(e);return A-f*A;
+}
+function m4(){return new Float32Array(16);}
+function mMul(a,b,o){
+  for(var i=0;i<4;i++){
+    var b0=b[i*4],b1=b[i*4+1],b2=b[i*4+2],b3=b[i*4+3];
+    o[i*4]=a[0]*b0+a[4]*b1+a[8]*b2+a[12]*b3;
+    o[i*4+1]=a[1]*b0+a[5]*b1+a[9]*b2+a[13]*b3;
+    o[i*4+2]=a[2]*b0+a[6]*b1+a[10]*b2+a[14]*b3;
+    o[i*4+3]=a[3]*b0+a[7]*b1+a[11]*b2+a[15]*b3;
+  }
+  return o;
+}
+function mPersp(fov,asp,n,f,o){
+  var t=1/Math.tan(fov/2);
+  o[0]=t/asp;o[1]=0;o[2]=0;o[3]=0;o[4]=0;o[5]=t;o[6]=0;o[7]=0;
+  o[8]=0;o[9]=0;o[10]=(f+n)/(n-f);o[11]=-1;o[12]=0;o[13]=0;o[14]=2*f*n/(n-f);o[15]=0;
+  return o;
+}
+function mLook(eye,ctr,up,o){
+  var z=nrm(sub(eye,ctr)),x=nrm(cross(up,z)),y=cross(z,x);
+  o[0]=x[0];o[1]=y[0];o[2]=z[0];o[3]=0;
+  o[4]=x[1];o[5]=y[1];o[6]=z[1];o[7]=0;
+  o[8]=x[2];o[9]=y[2];o[10]=z[2];o[11]=0;
+  o[12]=-dot(x,eye);o[13]=-dot(y,eye);o[14]=-dot(z,eye);o[15]=1;
+  return o;
+}
+
+var hexCache={};
+function C(hex){
+  if(hexCache[hex])return hexCache[hex];
+  var h=hex.replace('#','');
+  var c=[parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255];
+  hexCache[hex]=c;return c;
+}
+function mixc(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function scaleC(a,k){return [a[0]*k,a[1]*k,a[2]*k];}
+
+var BIOMES=[
+ {n:'Земля',lo:'#20521f',mid:'#39883f',hi:'#86d165',leaf:['#25601f','#357f2c','#4d9b3c'],leaf2:'#63b84a',trunk:'#7a4a22',rim:'#8fd94f',fog:'#0b1636'},
+ {n:'Тропики',lo:'#12521f',mid:'#2a9c40',hi:'#84ea72',leaf:['#1a7a2a','#2fa53a','#5cc94a'],leaf2:'#7ddc5a',trunk:'#8a6a3a',rim:'#63c44a',fog:'#082430'},
+ {n:'Тайга',lo:'#41697e',mid:'#88b0c4',hi:'#f2fbff',leaf:['#17475c','#245f74','#357f9c'],leaf2:'#9fd4ff',trunk:'#6b5a48',rim:'#9fd4ff',fog:'#0b1e34'},
+ {n:'Грибная',lo:'#522360',mid:'#964fac',hi:'#f2b3fa',leaf:['#7d2a80','#a33fa3','#c95fd0'],leaf2:'#e07de8',trunk:'#6a3a5a',rim:'#d06ad0',fog:'#200e30'},
+ {n:'Кристалл',lo:'#154460',mid:'#3690b4',hi:'#b6f4ff',leaf:['#166f9c','#2593bd','#57c8e4'],leaf2:'#8ce4f5',trunk:'#4a6a7a',rim:'#62d4ec',fog:'#082034'},
+ {n:'Вулкан',lo:'#45190c',mid:'#96421f',hi:'#ffb066',leaf:['#8b2010','#cf4a18','#f07830'],leaf2:'#ffb020',trunk:'#4a2a1a',rim:'#f07830',fog:'#240c0c'},
+ {n:'Пустыня',lo:'#5f4a24',mid:'#b4934f',hi:'#ffeec0',leaf:['#7d6f42','#9c8a52','#bda86a'],leaf2:'#e0c084',trunk:'#8a7050',rim:'#e0c084',fog:'#28200e'},
+ {n:'Океан',lo:'#0f3049',mid:'#2a6c96',hi:'#8ad6f0',leaf:['#1a6a4a','#2a8a5a','#48b07a'],leaf2:'#6fd8a0',trunk:'#5a6a5a',rim:'#4fb07a',fog:'#072030'}
 ];
+function biome(p){
+  var b=BIOMES[p%8],tier=Math.floor(p/8),nm=['II','III','IV','V','VI','VII','VIII','IX','X'];
+  return {n:tier?b.n+' '+nm[Math.min(tier-1,8)]+(tier>9?'·'+tier:''):b.n,
+    lo:C(b.lo),mid:C(b.mid),hi:C(b.hi),
+    leaf:[C(b.leaf[0]),C(b.leaf[1]),C(b.leaf[2])],leaf2:C(b.leaf2),trunk:C(b.trunk),
+    rim:C(b.rim),fog:C(b.fog),
+    R:300+Math.min(p,26)*24,count:p===0?40:Math.min(110,58+p*20),
+    mult:1+p*.42,ecoB:22+p*11,cashB:420*(p+1)};
+}
 
-const UPGRADES = {
-    chopSpeed: { name: '🪓 Острые топоры', desc: 'Время рубки -200 мс', level: 0, maxLevel: 14, baseCost: 100, costMult: 1.5, effect: 200 },
-    walkSpeed: { name: '👟 Быстрые ноги', desc: 'Скорость ходьбы +0.2', level: 0, maxLevel: 25, baseCost: 80, costMult: 1.4, effect: 0.2 },
-    logPrice: { name: '💰 Дорогой лес', desc: 'Цена бревна +$8', level: 0, maxLevel: 30, baseCost: 150, costMult: 1.5, effect: 8 },
-    workerDiscount: { name: '👷 Дешёвая рабочая сила', desc: 'Цена лесоруба -8%', level: 0, maxLevel: 10, baseCost: 200, costMult: 1.8, effect: 0.08 },
-    houseDiscount: { name: '🏠 Дешёвое строительство', desc: 'Цена дома -8%', level: 0, maxLevel: 10, baseCost: 300, costMult: 1.8, effect: 0.08 },
-    ecoYield: { name: '🐄 Продуктивность фермы', desc: 'Фермы дают +0.05 эко/с', level: 0, maxLevel: 20, baseCost: 500, costMult: 1.6, effect: 0.05 },
-    staminaRegen: { name: '🛏️ Удобные кровати', desc: 'Отдых +3 стамины/с', level: 0, maxLevel: 10, baseCost: 400, costMult: 1.7, effect: 3 },
-    happinessBoost: { name: '🍺 Крепкое пиво', desc: 'Бар +2 счастья/с', level: 0, maxLevel: 10, baseCost: 600, costMult: 1.7, effect: 2 }
+var UP={
+ axe:{n:'Острые топоры',d:'Рубка быстрее на 210 мс',max:15,c:90,m:1.42},
+ boot:{n:'Крепкие сапоги',d:'Скорость бега +13',max:20,c:75,m:1.36},
+ price:{n:'Дорогой лес',d:'Цена бревна +$6',max:30,c:140,m:1.44},
+ crew:{n:'Профсоюз',d:'Найм дешевле на 7%',max:10,c:210,m:1.7},
+ arch:{n:'Архитектор',d:'Дома дешевле на 8%',max:10,c:280,m:1.7},
+ farm:{n:'Продуктивность',d:'Фермы +0.06 эко/с',max:20,c:460,m:1.55},
+ bed:{n:'Тёплые кровати',d:'Отдых +3 стамины/с',max:12,c:380,m:1.6},
+ beer:{n:'Крепкое пиво',d:'Бар +2 настроения/с',max:12,c:540,m:1.6}
+};
+var UPI={axe:'🪓',boot:'🥾',price:'💰',crew:'🤝',arch:'📐',farm:'🐄',bed:'🛏',beer:'🍺'};
+var LEG={
+ will:{n:'Железная воля',d:'+2 к максимуму стамины',b:2,c:1100,m:1.4},
+ wisdom:{n:'Мудрость предков',d:'+1% к скорости рубки',b:1,c:1500,m:1.45},
+ aura:{n:'Зелёная аура',d:'+0.12 эко/с пассивно',b:.12,c:1900,m:1.5},
+ pact:{n:'Договор с лесом',d:'−1% ко всем ценам',b:1,c:2400,m:1.5},
+ joy:{n:'Космическая радость',d:'+0.6 настроения/с',b:.6,c:1300,m:1.42}
+};
+var NAMES=['Иван','Пётр','Алексей','Дмитрий','Сергей','Николай','Андрей','Михаил','Василий','Фёдор','Борис','Григорий','Тимофей','Степан','Егор','Матвей','Артём','Даниил','Кирилл','Максим','Олег','Виктор','Павел','Роман','Александр','Владимир','Илья','Антон','Леонид','Аркадий','Семён','Тарас','Кузьма','Прохор','Савелий','Захар','Назар','Демьян','Фома','Платон','Тихон','Мирон','Юрий','Глеб','Марк','Тимур','Богдан','Родион','Ярослав'];
+var ACH=[
+ {id:'h1',i:'🏠',n:'Первый очаг',d:'Построить дом',f:function(s){return s.houses.length>=1;}},
+ {id:'w2',i:'👷',n:'Работодатель',d:'Нанять 2-го лесоруба',f:function(s){return s.workers.length>=2;}},
+ {id:'f1',i:'🐄',n:'Фермер',d:'Построить ферму',f:function(s){return s.farms.length>=1;}},
+ {id:'b1',i:'🍺',n:'Пивовар',d:'Открыть бар',f:function(s){return s.bars.length>=1;}},
+ {id:'t100',i:'🌲',n:'Лесоруб',d:'Срубить 100 деревьев',f:function(s){return s.totalWood>=100;}},
+ {id:'t1k',i:'🪓',n:'Вальдмейстер',d:'Срубить 1 000 деревьев',f:function(s){return s.totalWood>=1000;}},
+ {id:'t10k',i:'👑',n:'Лесной барон',d:'Срубить 10 000 деревьев',f:function(s){return s.totalWood>=10000;}},
+ {id:'m10k',i:'💰',n:'Богач',d:'Накопить $10 000',f:function(s){return s.money>=1e4;}},
+ {id:'m1m',i:'🤑',n:'Магнат',d:'Накопить $1 000 000',f:function(s){return s.money>=1e6;}},
+ {id:'w10',i:'👥',n:'Бригадир',d:'10 лесорубов',f:function(s){return s.workers.length>=10;}},
+ {id:'p1',i:'♻',n:'Перерождение',d:'Первый престиж',f:function(s){return s.prestiges>=1;}},
+ {id:'p5',i:'🌌',n:'Вечный странник',d:'5 престижей',f:function(s){return s.prestiges>=5;}},
+ {id:'pl5',i:'🚀',n:'Исследователь',d:'5-я планета',f:function(s){return s.planet>=4;}},
+ {id:'pl20',i:'🌠',n:'Галактический магнат',d:'20-я планета',f:function(s){return s.planet>=19;}},
+ {id:'r10',i:'⚡',n:'Рывок!',d:'10 рывков',f:function(s){return s.rushes>=10;}},
+ {id:'leg',i:'🌟',n:'Наследник',d:'Купить наследие',f:function(s){for(var k in s.legacy)if(s.legacy[k]>0)return true;return false;}}
+];
+var EVENTS=[
+ {n:'🔥 Лесной пожар',d:'−15% денег',c:'#ff3b5c',f:function(s){s.money*=.85;}},
+ {n:'✨ Золотая жила',d:'+$900',c:'#ffd447',f:function(s){s.money+=900;}},
+ {n:'📈 Бум на бирже',d:'Цена ×3 на 22с',c:'#8fd94f',f:function(s){s.buff.price=3;s.buffT.price=22;}},
+ {n:'🎁 Инвестор',d:'+$1 600',c:'#a855f7',f:function(s){s.money+=1600;}},
+ {n:'🐄 Коровий бум',d:'+70 эко',c:'#35e0d0',f:function(s){s.eco+=70;}},
+ {n:'🍺 Бесплатное пиво',d:'Бригада счастлива!',c:'#ffb020',f:function(s){s.workers.forEach(function(w){w.mood=Math.min(100,w.mood+34);});}},
+ {n:'🌪 Попутный ветер',d:'Скорость ×1.8 на 20с',c:'#3b9dff',f:function(s){s.buff.speed=1.8;s.buffT.speed=20;}}
+];
+var SVGI={
+ house:'<svg viewBox="0 0 24 24" fill="none"><path d="M2.6 11.2L12 3.4l9.4 7.8" stroke="#ffb020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.8 10.6V20h14.4v-9.4" fill="#a0825a"/><path d="M4.8 13.4h14.4M4.8 16.6h14.4" stroke="#5c3618" stroke-width="1.1"/><rect x="9.6" y="14.4" width="4.8" height="5.6" fill="#4a2c17"/><rect x="6.4" y="11.6" width="2.6" height="2.4" fill="#ffd447"/><rect x="15" y="11.6" width="2.6" height="2.4" fill="#ffd447"/></svg>',
+ worker:'<svg viewBox="0 0 24 24" fill="none"><path d="M4.8 10a7.2 7.2 0 0114.4 0z" fill="#ff6b2c"/><rect x="3.4" y="9.8" width="17.2" height="2.2" rx="1.1" fill="#ffb020"/><circle cx="12" cy="14.6" r="2.6" fill="#ffdbac"/><path d="M7.4 21v-2.4a4.6 4.6 0 019.2 0V21z" fill="#3b6fd4"/><path d="M17.6 6.4l3.2 3.2" stroke="#7a4a22" stroke-width="1.6" stroke-linecap="round"/><path d="M20 5.2l2.2 2.2-1.6 1.6-2.2-2.2z" fill="#c9d4e8"/></svg>',
+ farm:'<svg viewBox="0 0 24 24" fill="none"><path d="M2.8 10.6L12 4l9.2 6.6" stroke="#6b4e0a" stroke-width="2" stroke-linejoin="round"/><path d="M4.8 10.4V20h14.4v-9.6" fill="#9c3b22"/><path d="M9 20v-6.4h6V20" fill="#3a2412"/><path d="M9 13.6l6 6.4M15 13.6L9 20" stroke="#f6ecd8" stroke-width="1.2"/><rect x="19.4" y="9" width="3.2" height="11" rx="1.4" fill="#c9d4e8"/></svg>',
+ bar:'<svg viewBox="0 0 24 24" fill="none"><path d="M2.8 10.6L12 4l9.2 6.6" stroke="#3a2038" stroke-width="2" stroke-linejoin="round"/><path d="M4.8 10.4V20h14.4v-9.6" fill="#6b3a5a"/><rect x="7.6" y="12.4" width="7.2" height="5.6" rx="1" fill="#ffd447"/><path d="M14.8 13.6h1.8a1.8 1.8 0 010 3.6h-1.8" stroke="#ffd447" stroke-width="1.4"/><rect x="7.6" y="11.4" width="7.2" height="1.8" fill="#fff6e0"/></svg>'
 };
 
-// ПРЕСТИЖ-УЛУЧШЕНИЯ (бесконечные, с мягким потолком)
-const LEGACY_UPGRADES = {
-    cosmicMotivation: { name: '✨ Космическая мотивация', desc: '+1% счастья/с всем лесорубам', baseEffect: 1, baseCost: 1000, costMult: 1.4, effectDecay: 0.15 },
-    ancestorWisdom: { name: '📜 Мудрость предков', desc: '+0.5% скорости рубки', baseEffect: 0.5, baseCost: 1500, costMult: 1.45, effectDecay: 0.15 },
-    greenAura: { name: '🌿 Зелёная аура', desc: '+0.1 эко/с (пассивно)', baseEffect: 0.1, baseCost: 2000, costMult: 1.5, effectDecay: 0.15 },
-    forestBargain: { name: '🤝 Договор с лесом', desc: '-0.5% ко всем ценам', baseEffect: 0.5, baseCost: 2500, costMult: 1.5, effectDecay: 0.15 },
-    ironWill: { name: '💪 Железная воля', desc: '+2 к макс. стамине', baseEffect: 2, baseCost: 1200, costMult: 1.4, effectDecay: 0.15 }
+var DEF={money:250,eco:0,planet:0,totalWood:0,chopped:0,goal:0,
+ houses:[],farms:[],bars:[],workers:[],cows:[],trees:[],rocks:[],
+ up:{axe:0,boot:0,price:0,crew:0,arch:0,farm:0,bed:0,beer:0},
+ legacy:{will:0,wisdom:0,aura:0,pact:0,joy:0},
+ ach:[],prestiges:0,pMult:1,rushes:0,used:[],
+ buff:{price:1,speed:1},buffT:{price:0,speed:0},planetTime:0,saved:Date.now(),detail:1};
+var S=JSON.parse(JSON.stringify(DEF));
+var KEY='forestTycoonLE_v19',freeTrees=0,dirtyStatic=true;
+var placing=null,rushT=0,rushCd=0,RD=8,RC=45,speedIdx=0,SPD=[1,2,3];
+
+function DET(){return S.detail?1:0;}
+function SG(n){return DET()?n:Math.max(3,n-2);}
+function legEff(k){var l=S.legacy[k]||0;return l?LEG[k].b*l/(1+l*.15):0;}
+function priceCut(){return Math.max(.35,1-legEff('pact')/100);}
+function houseCost(){return Math.floor(200*Math.pow(1.35,S.houses.length)*Math.max(.35,1-(S.up.arch||0)*.08)*priceCut());}
+function crewCost(){return Math.floor(50*Math.pow(1.22,S.workers.length)*Math.max(.35,1-(S.up.crew||0)*.07)*priceCut());}
+function farmCost(){return Math.floor(1000*Math.pow(1.45,S.farms.length)*priceCut());}
+function barCost(){return Math.floor(2000*Math.pow(1.5,S.bars.length)*priceCut());}
+function upCost(k){return Math.floor(UP[k].c*Math.pow(UP[k].m,S.up[k]||0)*priceCut());}
+function legCost(k){return Math.floor(LEG[k].c*Math.pow(LEG[k].m,S.legacy[k]||0));}
+function chopMs(){return Math.max(600,(3200-(S.up.axe||0)*210)/(1+legEff('wisdom')/100));}
+function runSpd(){return (62+(S.up.boot||0)*13)*S.buff.speed*(rushT>0?2.3:1);}
+function logPrice(){return Math.floor((12+(S.up.price||0)*6)*biome(S.planet).mult*S.pMult*S.buff.price);}
+function maxStam(){return 100+legEff('will');}
+function ecoRate(){return S.farms.length*(.10+(S.up.farm||0)*.06)+legEff('aura');}
+function presMult(e){return 1+Math.log10(Math.max(0,e)/100+1)*.28;}
+function PR(){return biome(S.planet).R;}
+function treeScale(){var n=Math.max(40,biome(S.planet).count);return clamp(1.05*Math.sqrt(40/n),.68,1.15);}
+function hAt(d){
+  return Math.sin(d[0]*3.1+1.3)*Math.sin(d[1]*2.7+.7)*Math.sin(d[2]*3.7+2.1)*.55
+       + Math.sin(d[0]*7.3+.4)*Math.sin(d[1]*6.1+1.1)*Math.sin(d[2]*8.7)*.28;
+}
+var HAMP=.03;
+
+var FN=null,FH=null,FC=null,FNn=0;
+function groundAt(d){
+  var best=Infinity,bi=-1;
+  if(FN&&FH&&FC){
+    for(var i=0;i<FNn;i++){
+      var o=i*3;
+      var nd=FN[o]*d[0]+FN[o+1]*d[1]+FN[o+2]*d[2];
+      if(nd>1e-5){
+        var t=FH[i]/nd;
+        if(t<best){best=t;bi=i;}
+      }
+    }
+  }
+  if(bi<0||!FC[bi])return {r:PR(),col:biome(S.planet).mid};
+  return {r:best,col:FC[bi]};
+}
+function surfPoint(d,lift){var g=groundAt(d);return mul(d,g.r+(lift||0));}
+
+var cam={th:.72,ph:1.0,d:900,tth:.72,tph:1.0,td:900};
+var VP=m4(),PROJ=m4(),VIEW=m4(),eyePos=[0,0,900];
+var LIGHT=nrm([.52,.66,.54]),FILLD=nrm([-.62,.20,-.58]);
+var FOV=50*Math.PI/180,camRight=[1,0,0],camUp=[0,1,0],camFwd=[0,0,-1];
+var W=1,H=1,DPR=1,FOC=600;
+function healCam(){
+  var R=PR();
+  cam.th=fin(cam.th,.72);cam.tth=fin(cam.tth,.72);
+  cam.ph=clamp(cam.ph,.2,Math.PI-.2);cam.tph=clamp(cam.tph,.2,Math.PI-.2);
+  cam.d=clamp(cam.d,R*1.6,R*6);cam.td=clamp(cam.td,R*1.6,R*6);
+}
+function updateCam(){
+  healCam();
+  var d=dirOf(cam.th,cam.ph);
+  eyePos=mul(d,cam.d);
+  camFwd=nrm(mul(eyePos,-1));
+  camRight=nrm(cross(camFwd,[0,1,0]));
+  if(len(camRight)<1e-4)camRight=[1,0,0];
+  camUp=nrm(cross(camRight,camFwd));
+  var R=PR();
+  mPersp(FOV,W/H,Math.max(2,R*.02),9000,PROJ);
+  mLook(eyePos,[0,0,0],[0,1,0],VIEW);
+  mMul(PROJ,VIEW,VP);
+}
+function project(p){
+  var x=p[0],y=p[1],z=p[2];
+  if(!isFinite(x)||!isFinite(y)||!isFinite(z))return null;
+  var cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12];
+  var cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13];
+  var cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
+  if(!isFinite(cw)||cw<=.02)return null;
+  var sx=(cx/cw*.5+.5)*W,sy=(.5-cy/cw*.5)*H;
+  if(!isFinite(sx)||!isFinite(sy))return null;
+  return {x:sx,y:sy,w:cw};
+}
+function raySphere(o,d,R){
+  var b=dot(o,d),c=dot(o,o)-R*R,h=b*b-c;
+  if(h<0)return Infinity;
+  var s=Math.sqrt(h),t1=-b-s,t2=-b+s;
+  if(t1>1e-3)return t1;
+  if(t2>1e-3)return t2;
+  return Infinity;
+}
+
+/* ИСПРАВЛЕНИЕ: корректная проверка "объект за планетой" */
+function behindPlanet(P){
+  var vx=P[0]-eyePos[0],vy=P[1]-eyePos[1],vz=P[2]-eyePos[2];
+  var d2=vx*vx+vy*vy+vz*vz;
+  var d=Math.sqrt(d2);
+  if(d<1e-6)return false;
+  var dx=vx/d,dy=vy/d,dz=vz/d;
+  var R=PR();
+  var b=eyePos[0]*dx+eyePos[1]*dy+eyePos[2]*dz;
+  var c=eyePos[0]*eyePos[0]+eyePos[1]*eyePos[1]+eyePos[2]*eyePos[2]-R*R;
+  var h=b*b-c;
+  if(h<=0)return false;
+  var t=-b-Math.sqrt(h);
+  /* запас 25 единиц на размер объекта (деревья, дома) */
+  return t>2 && t<d-25;
+}
+
+function pickPlanet(sx,sy){
+  var nx=(sx/W)*2-1,ny=1-(sy/H)*2,tf=Math.tan(FOV/2);
+  var dir=nrm(add(camFwd,add(mul(camRight,nx*tf*(W/H)),mul(camUp,ny*tf))));
+  var t=raySphere(eyePos,dir,PR()*1.05);
+  if(!isFinite(t))return null;
+  var P=add(eyePos,mul(dir,t)),d=nrm(P);
+  return {d:d,t:Math.atan2(d[2],d[0]),p:Math.acos(clamp(d[1],-1,1))};
+}
+
+var muted=false,actx=null,master=null;
+function audio(){
+  if(actx)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    actx=new AC();master=actx.createGain();master.gain.value=muted?0:.5;master.connect(actx.destination);
+    var g=actx.createGain();g.gain.value=.02;var lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;
+    g.connect(lp);lp.connect(master);
+    [55,82.5,110.3].forEach(function(f,i){
+      var o=actx.createOscillator();o.type=i===2?'triangle':'sine';o.frequency.value=f;
+      var gg=actx.createGain();gg.gain.value=i===2?.22:.5;
+      var l=actx.createOscillator();l.frequency.value=.05+i*.03;var lg=actx.createGain();lg.gain.value=.16;
+      l.connect(lg);lg.connect(gg.gain);l.start();o.connect(gg);gg.connect(g);o.start();
+    });
+  }catch(e){actx=null;}
+}
+function tone(f,d,t,v,f2){
+  if(!actx||muted)return;
+  try{
+    var n=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type=t||'sine';o.frequency.setValueAtTime(f,n);
+    if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+d);
+    g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v||.1,n+.008);
+    g.gain.exponentialRampToValueAtTime(.0001,n+d);
+    o.connect(g);g.connect(master);o.start(n);o.stop(n+d+.02);
+  }catch(e){}
+}
+function noise(d,v,fq){
+  if(!actx||muted)return;
+  try{
+    var n=actx.currentTime,L=Math.max(1,(actx.sampleRate*d)|0);
+    var b=actx.createBuffer(1,L,actx.sampleRate),ch=b.getChannelData(0);
+    for(var i=0;i<L;i++)ch[i]=(Math.random()*2-1)*(1-i/L);
+    var s=actx.createBufferSource();s.buffer=b;
+    var bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq||900;bp.Q.value=1.1;
+    var g=actx.createGain();g.gain.value=v||.08;
+    s.connect(bp);bp.connect(g);g.connect(master);s.start(n);
+  }catch(e){}
+}
+var SFX={
+ chop:function(){noise(.1,.05,420);tone(150,.09,'triangle',.05,90);},
+ fell:function(){noise(.34,.075,260);tone(110,.32,'sine',.06,52);},
+ coin:function(){tone(880,.09,'square',.045);setTimeout(function(){tone(1320,.12,'square',.04);},70);},
+ ui:function(){tone(620,.05,'triangle',.035);},
+ buy:function(){tone(520,.08,'triangle',.05);setTimeout(function(){tone(780,.11,'triangle',.045);},75);},
+ rush:function(){tone(220,.5,'sawtooth',.06,1400);noise(.4,.05,1600);},
+ warp:function(){tone(90,.9,'sine',.09,700);noise(.8,.06,500);setTimeout(function(){tone(1200,.4,'triangle',.05,300);},260);},
+ ach:function(){[660,880,1100].forEach(function(f,i){setTimeout(function(){tone(f,.16,'triangle',.05);},i*85);});},
+ bad:function(){tone(200,.22,'sawtooth',.05,90);}
 };
 
-const ACHIEVEMENTS = [
-    { id: 'first_house', name: 'Строитель', desc: 'Построй первый дом', icon: '🏠', check: s => s.houses.length >= 1 },
-    { id: 'first_worker', name: 'Работодатель', desc: 'Первый лесоруб нанят', icon: '👷', check: s => s.workers.length >= 1 },
-    { id: 'first_farm', name: 'Фермер', desc: 'Построй первую ферму', icon: '🏚️', check: s => s.treeFarms.length >= 1 },
-    { id: 'first_bar', name: 'Пивовар', desc: 'Открой первый бар', icon: '🍺', check: s => s.bars.length >= 1 },
-    { id: 'first_legacy', name: 'Наследник', desc: 'Купи первое наследие', icon: '🌟', check: s => Object.values(s.legacy || {}).some(v => v > 0) },
-    { id: 'wood_100', name: 'Лесоруб', desc: 'Сруби 100 деревьев', icon: '🪓', check: s => s.totalWood >= 100 },
-    { id: 'wood_1000', name: 'Вальдмейстер', desc: 'Сруби 1000 деревьев', icon: '🌲', check: s => s.totalWood >= 1000 },
-    { id: 'wood_10000', name: 'Лесной барон', desc: 'Сруби 10000 деревьев', icon: '👑', check: s => s.totalWood >= 10000 },
-    { id: 'rich', name: 'Богач', desc: 'Накопи $10,000', icon: '💰', check: s => s.money >= 10000 },
-    { id: 'mega_rich', name: 'Магнат', desc: 'Накопи $1,000,000', icon: '🤑', check: s => s.money >= 1000000 },
-    { id: 'eco_100', name: 'Защитник природы', desc: 'Накопи 100 Эко-очков', icon: '🌿', check: s => s.ecoPoints >= 100 },
-    { id: 'eco_1000', name: 'Хранитель леса', desc: 'Накопи 1000 Эко-очков', icon: '🌳', check: s => s.ecoPoints >= 1000 },
-    { id: 'prestige_1', name: 'Перерождение', desc: 'Соверши первый престиж', icon: '♻️', check: s => s.prestigeCount >= 1 },
-    { id: 'prestige_5', name: 'Вечный странник', desc: '5 престижей', icon: '🌌', check: s => s.prestigeCount >= 5 },
-    { id: 'planet_2', name: 'Путешественник', desc: 'Доберись до 2-й планеты', icon: '🌍', check: s => s.planet >= 1 },
-    { id: 'planet_5', name: 'Космический магнат', desc: 'Доберись до 5-й планеты', icon: '🚀', check: s => s.planet >= 4 },
-    { id: 'workers_10', name: 'Бригадир', desc: '10 лесорубов', icon: '👥', check: s => s.workers.length >= 10 },
-    { id: 'workers_50', name: 'Профсоюз', desc: '50 лесорубов', icon: '🏭', check: s => s.workers.length >= 50 },
-    { id: 'houses_5', name: 'Архитектор', desc: '5 домов', icon: '🏘️', check: s => s.houses.length >= 5 },
-    { id: 'farms_10', name: 'Зелёная империя', desc: '10 ферм', icon: '🌻', check: s => s.treeFarms.length >= 10 },
-    { id: 'bars_5', name: 'Сеть баров', desc: '5 баров', icon: '🍻', check: s => s.bars.length >= 5 },
-    { id: 'speed_chopper', name: 'Молниеносный', desc: '50 деревьев за минуту', icon: '⚡', check: s => s.recentChops >= 50 }
-];
+var chips=[],smoke=[],dust=[],floats=[];
+var floatHost=document.getElementById('floats'),toastHost=document.getElementById('toasts');
+function chip(P){
+  if(chips.length>52)return;
+  chips.push({p:P.slice(),v:add(mul(nrm(P),26+Math.random()*24),[(Math.random()-.5)*32,(Math.random()-.5)*32,(Math.random()-.5)*32]),
+    r:Math.random()*6,vr:(Math.random()-.5)*11,life:1,s:1.4+Math.random()*2});
+}
+function puff(P){
+  if(smoke.length>30)return;
+  smoke.push({p:P.slice(),n:nrm(P),life:1,s:3+Math.random()*3,d:[(Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5]});
+}
+function dustP(P){if(dust.length>44)return;dust.push({p:P.slice(),n:nrm(P),life:.6,s:1.5+Math.random()*2});}
+function floatText(P,txt,col){
+  if(floats.length>18)return;
+  var el=document.createElement('div');el.className='flt';el.textContent=txt;el.style.color=col;
+  floatHost.appendChild(el);floats.push({el:el,p:P.slice(),life:1.4});
+}
+function toast(msg,col){
+  var el=document.createElement('div');el.className='toast';
+  el.style.background=col||'linear-gradient(135deg,#ffd447,#ffb020)';
+  el.textContent=msg;toastHost.appendChild(el);
+  while(toastHost.children.length>3)toastHost.firstChild.remove();
+  setTimeout(function(){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},320);},3000);
+}
+function flash(){var f=document.getElementById('flash');f.classList.add('on');setTimeout(function(){f.classList.remove('on');},110);}
+function pulse(id){var e=document.getElementById(id);if(!e)return;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}
 
-const EVENTS = [
-    { name: '🔥 Пожар!', desc: 'Потеряно 20% денег', effect: s => { s.money *= 0.8; }, color: '#ff4444' },
-    { name: '🦫 Бобры!', desc: '+50% к цене бревна на 30 сек', effect: s => { s.eventBonus.wood = 1.5; setTimeout(() => s.eventBonus.wood = 1, 30000); }, color: '#ff9800' },
-    { name: '✨ Золотое дерево!', desc: '+$500', effect: s => { s.money += 500; }, color: '#ffd700' },
-    { name: '🌪️ Шторм', desc: 'Лесорубы быстрее на 20 сек', effect: s => { s.eventBonus.speed = 1.5; setTimeout(() => s.eventBonus.speed = 1, 20000); }, color: '#2196F3' },
-    { name: '📈 Бум рынка!', desc: 'Цена бревна x3 на 20 сек', effect: s => { s.eventBonus.price = 3; setTimeout(() => s.eventBonus.price = 1, 20000); }, color: '#4CAF50' },
-    { name: '🎁 Инвестор', desc: '+$1000', effect: s => { s.money += 1000; }, color: '#9c27b0' },
-    { name: '🐄 Коровий бум!', desc: '+50 эко', effect: s => { s.ecoPoints += 50; }, color: '#4CAF50' },
-    { name: '🍺 Бесплатное пиво!', desc: 'Все счастливы!', effect: s => { s.workers.forEach(w => w.happiness = Math.min(100, w.happiness + 30)); }, color: '#ff9800' }
-];
+function plantTrees(){
+  var b=biome(S.planet),ts=treeScale(),minA=(28*ts)/b.R;
+  S.trees=[];freeTrees=0;
+  var bl=S.houses.concat(S.farms,S.bars);
+  for(var i=0;i<b.count;i++){
+    var d=null,ok=false;
+    for(var k=0;k<20&&!ok;k++){
+      d=dirOf(Math.random()*6.283,Math.acos(2*Math.random()-1));ok=true;
+      for(var j=0;j<S.trees.length;j++){if(ang(d,S.trees[j].d)<minA){ok=false;break;}}
+      if(ok)for(var q=0;q<bl.length;q++){if(ang(d,bl[q].d)<62/b.R){ok=false;break;}}
+    }
+    if(!ok||!d)continue;
+    var t={t:0,p:0,d:d,alive:true,res:null,s:ts*(.85+Math.random()*.4),sw:Math.random()*6.283,
+      v:(Math.random()*3)|0,spin:Math.random()*6.283,vs:0,vc:0};
+    syncTP(t);S.trees.push(t);freeTrees++;
+  }
+  S.goal=S.trees.length;S.chopped=0;
+  S.rocks=[];
+  for(var r=0;r<22;r++)S.rocks.push({d:dirOf(Math.random()*6.283,Math.acos(2*Math.random()-1)),s:.6+Math.random()*1.4,spin:Math.random()*6.283});
+  dirtyStatic=true;
+}
+function nearestTree(w){
+  if(freeTrees<=0)return null;
+  var best=null,bd=1e9;
+  for(var i=0;i<S.trees.length;i++){
+    var t=S.trees[i];
+    if(!t.alive||t.res)continue;
+    var a=ang(w.d,t.d);if(a<bd){bd=a;best=t;}
+  }
+  return best;
+}
+function nearestOf(w,arr){
+  var best=null,bd=1e9;
+  for(var i=0;i<arr.length;i++){var a=ang(w.d,arr[i].d);if(a<bd){bd=a;best=arr[i];}}
+  return best;
+}
+function nextName(){
+  for(var i=0;i<NAMES.length;i++)if(S.used.indexOf(NAMES[i])<0){S.used.push(NAMES[i]);return NAMES[i];}
+  var n='Работяга #'+(S.used.length-NAMES.length+1);S.used.push(n);return n;
+}
+function mkWorker(t,p,name){
+  var w={t:0,p:0,d:dirOf(t,p),name:name||nextName(),state:'idle',target:null,home:null,bar:null,
+    prog:0,stam:maxStam(),mood:82,cut:0,swing:0,bob:Math.random()*6,spin:Math.random()*6.283,dustT:0,wait:0,hit:false};
+  syncTP(w);return w;
+}
+function addHouse(t,p){var h={t:0,p:0,d:dirOf(t,p),logs:0,sm:0,spin:Math.random()*6.283};syncTP(h);S.houses.push(h);dirtyStatic=true;return h;}
+function addFarm(t,p){
+  var f={t:0,p:0,d:dirOf(t,p),spin:Math.random()*6.283};syncTP(f);S.farms.push(f);
+  for(var i=0;i<2;i++){
+    var c={t:0,p:0,d:dirOf(t+(Math.random()-.5)*.18,clamp(p+(Math.random()-.5)*.13,.05,Math.PI-.05)),
+      a:Math.random()*6.283,spd:.05+Math.random()*.05,hd:f.d,spin:0};
+    syncTP(c);S.cows.push(c);
+  }
+  dirtyStatic=true;return f;
+}
+function addBar(t,p){var b={t:0,p:0,d:dirOf(t,p),cust:0,ph:Math.random()*6,spin:Math.random()*6.283};syncTP(b);S.bars.push(b);dirtyStatic=true;return b;}
 
-const DEFAULT_STATE = {
-    money: 250, ecoPoints: 0, houses: [], treeFarms: [], bars: [], trees: [], workers: [],
-    planet: 0, maxTrees: 50, treesChoppedThisPlanet: 0, totalWood: 0,
-    prestigeCount: 0, prestigeMultiplier: 1, workerCount: 0, houseCount: 0, farmCount: 0, barCount: 0,
-    upgrades: { chopSpeed: 0, walkSpeed: 0, logPrice: 0, workerDiscount: 0, houseDiscount: 0, ecoYield: 0, staminaRegen: 0, happinessBoost: 0 },
-    legacy: { cosmicMotivation: 0, ancestorWisdom: 0, greenAura: 0, forestBargain: 0, ironWill: 0 },
-    achievements: [], eventBonus: { wood: 1, price: 1, speed: 1 },
-    lastSave: Date.now(), lastTick: performance.now(), usedNames: [],
-    recentChops: 0, recentChopsTimer: 0
+function Writer(cap){
+  this.d=new Float32Array(cap*12);
+  this.lay=new Uint8Array(Math.ceil(cap/3));
+  this.n=0;this.cap=cap;this.L=2;
+}
+Writer.prototype.reset=function(){this.n=0;this.L=2;};
+Writer.prototype.layer=function(l){this.L=l;};
+Writer.prototype.vert=function(p,nx,ny,nz,c,sw,ph,em){
+  if(this.n>=this.cap)return;
+  var i=this.n*12,d=this.d;
+  d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];
+  d[i+3]=nx;d[i+4]=ny;d[i+5]=nz;
+  d[i+6]=c[0];d[i+7]=c[1];d[i+8]=c[2];
+  d[i+9]=sw;d[i+10]=ph;d[i+11]=em;
+  this.n++;
 };
-
-let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-let zoom = 1, cameraX = 0, cameraY = 0;
-let isDragging = false, dragStartX = 0, dragStartY = 0, cameraStartX = 0, cameraStartY = 0;
-let lastTouchDist = 0, touchStartTime = 0, touchMoved = false;
-
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-
-function getCanvasCoords(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
-    return { x: ((clientX - rect.left) * scaleX - canvas.width / 2) / zoom + cameraX, y: ((clientY - rect.top) * scaleY - canvas.height / 2) / zoom + cameraY };
+Writer.prototype.tri=function(a,b,c,col,cen,sw,ph,em){
+  if(this.n+3>this.cap)return;
+  var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+  var vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  var l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+  if(cen){
+    var mx=(a[0]+b[0]+c[0])/3-cen[0],my=(a[1]+b[1]+c[1])/3-cen[1],mz=(a[2]+b[2]+c[2])/3-cen[2];
+    if(nx*mx+ny*my+nz*mz<0){nx=-nx;ny=-ny;nz=-nz;}
+  }
+  this.lay[(this.n/3)|0]=this.L;
+  sw=sw||0;ph=ph||0;em=em||0;
+  this.vert(a,nx,ny,nz,col,sw,ph,em);
+  this.vert(b,nx,ny,nz,col,sw,ph,em);
+  this.vert(c,nx,ny,nz,col,sw,ph,em);
+};
+Writer.prototype.quad=function(a,b,c,d,col,cen,sw,ph,em){
+  this.tri(a,b,c,col,cen,sw,ph,em);
+  this.tri(a,c,d,col,cen,sw,ph,em);
+};
+function Frame(base,up,spin,s){
+  up=nrm(up);
+  var t=Math.abs(up[1])>.92?[1,0,0]:[0,1,0];
+  var r0=nrm(cross(t,up)),f0=cross(up,r0);
+  var cs=Math.cos(spin||0),sn=Math.sin(spin||0);
+  this.r=[r0[0]*cs-f0[0]*sn,r0[1]*cs-f0[1]*sn,r0[2]*cs-f0[2]*sn];
+  this.f=[f0[0]*cs+r0[0]*sn,f0[1]*cs+r0[1]*sn,f0[2]*cs+r0[2]*sn];
+  this.up=up;this.base=base;this.s=s||1;
 }
-
-canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
-canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
-canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
-
-function handleTouchStart(e) {
-    e.preventDefault(); touchMoved = false; touchStartTime = Date.now();
-    if (e.touches.length === 2) { isDragging = false; lastTouchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
-    else if (e.touches.length === 1) {
-        if (placingHouse || placingFarm || placingBar) isDragging = false;
-        else { isDragging = true; dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY; cameraStartX = cameraX; cameraStartY = cameraY; canvas.classList.add('dragging'); }
+Frame.prototype.p=function(x,y,z){
+  var s=this.s,b=this.base,r=this.r,u=this.up,f=this.f;
+  return [b[0]+(r[0]*x+u[0]*y+f[0]*z)*s,
+          b[1]+(r[1]*x+u[1]*y+f[1]*z)*s,
+          b[2]+(r[2]*x+u[2]*y+f[2]*z)*s];
+};
+function box(W,F,w,h,d,cx,cy,cz,col,em){
+  var x0=cx-w/2,x1=cx+w/2,y0=cy,y1=cy+h,z0=cz-d/2,z1=cz+d/2;
+  var P=[F.p(x0,y0,z0),F.p(x1,y0,z0),F.p(x1,y0,z1),F.p(x0,y0,z1),
+         F.p(x0,y1,z0),F.p(x1,y1,z0),F.p(x1,y1,z1),F.p(x0,y1,z1)];
+  var cen=F.p(cx,cy+h/2,cz);
+  W.quad(P[4],P[5],P[6],P[7],scaleC(col,1.12),cen,0,0,em);
+  W.quad(P[0],P[1],P[2],P[3],scaleC(col,.58),cen,0,0,em);
+  W.quad(P[0],P[1],P[5],P[4],col,cen,0,0,em);
+  W.quad(P[2],P[3],P[7],P[6],scaleC(col,.86),cen,0,0,em);
+  W.quad(P[3],P[0],P[4],P[7],scaleC(col,.94),cen,0,0,em);
+  W.quad(P[1],P[2],P[6],P[5],scaleC(col,.78),cen,0,0,em);
+}
+function gable(W,F,w,h,d,cx,cy,cz,col,em){
+  var x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2,yt=cy+h;
+  var a=F.p(x0,cy,z0),b=F.p(x1,cy,z0),c=F.p(cx,yt,z0);
+  var e=F.p(x0,cy,z1),f=F.p(x1,cy,z1),g=F.p(cx,yt,z1);
+  var cen=F.p(cx,cy+h*.35,cz);
+  W.tri(a,b,c,scaleC(col,1.2),cen,0,0,em);
+  W.tri(f,e,g,scaleC(col,.84),cen,0,0,em);
+  W.quad(a,c,g,e,scaleC(col,1.06),cen,0,0,em);
+  W.quad(c,b,f,g,scaleC(col,.76),cen,0,0,em);
+  W.quad(e,f,b,a,scaleC(col,.55),cen,0,0,em);
+}
+function cone(W,F,r,h,seg,cx,cy,cz,col,em,sw,ph){
+  var apex=F.p(cx,cy+h,cz),cen=F.p(cx,cy+h*.3,cz),prev=null;
+  for(var i=0;i<=seg;i++){
+    var a=i/seg*6.283,p=F.p(cx+Math.cos(a)*r,cy,cz+Math.sin(a)*r);
+    if(prev)W.tri(prev,p,apex,col,cen,sw,ph,em);
+    prev=p;
+  }
+}
+function tube(W,F,a,b,r1,r2,seg,col,em,caps){
+  var A=F.p(a[0],a[1],a[2]),B=F.p(b[0],b[1],b[2]);
+  var ax=nrm(sub(B,A)),t=Math.abs(ax[1])>.92?[1,0,0]:[0,1,0];
+  var u=nrm(cross(t,ax)),v=cross(ax,u);
+  var cen=mul(add(A,B),.5),pa=null,pb=null;
+  for(var i=0;i<=seg;i++){
+    var an=i/seg*6.283,ca=Math.cos(an),sa=Math.sin(an);
+    var o1=[u[0]*ca*r1+v[0]*sa*r1,u[1]*ca*r1+v[1]*sa*r1,u[2]*ca*r1+v[2]*sa*r1];
+    var o2=[u[0]*ca*r2+v[0]*sa*r2,u[1]*ca*r2+v[1]*sa*r2,u[2]*ca*r2+v[2]*sa*r2];
+    var p1=add(A,o1),p2=add(B,o2);
+    if(pa)W.quad(pa,p1,p2,pb,col,cen,0,0,em);
+    pa=p1;pb=p2;
+  }
+  if(caps){
+    for(var j=0;j<seg;j++){
+      var a1=j/seg*6.283,a2=(j+1)/seg*6.283;
+      var q1=[u[0]*Math.cos(a1)*r1+v[0]*Math.sin(a1)*r1,u[1]*Math.cos(a1)*r1+v[1]*Math.sin(a1)*r1,u[2]*Math.cos(a1)*r1+v[2]*Math.sin(a1)*r1];
+      var q2=[u[0]*Math.cos(a2)*r1+v[0]*Math.sin(a2)*r1,u[1]*Math.cos(a2)*r1+v[1]*Math.sin(a2)*r1,u[2]*Math.cos(a2)*r1+v[2]*Math.sin(a2)*r1];
+      W.tri(A,add(A,q1),add(A,q2),scaleC(col,1.3),cen,0,0,em);
+      W.tri(B,add(B,q2),add(B,q1),scaleC(col,1.3),cen,0,0,em);
     }
+  }
 }
-function handleTouchMove(e) {
-    e.preventDefault();
-    if (e.touches.length === 2) { isDragging = false; const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); zoom = Math.max(0.3, Math.min(3, zoom * (dist / lastTouchDist))); lastTouchDist = dist; touchMoved = true; }
-    else if (e.touches.length === 1 && isDragging) { const dx = e.touches[0].clientX - dragStartX, dy = e.touches[0].clientY - dragStartY; if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { touchMoved = true; cameraX = cameraStartX + dx / zoom; cameraY = cameraStartY + dy / zoom; } }
+function disc(W,F,r,seg,col,em,lift){
+  var y=lift===undefined?.4:lift;
+  var cen=F.p(0,y,0),below=F.p(0,y-3,0),prev=null;
+  for(var i=0;i<=seg;i++){
+    var a=i/seg*6.283,p=F.p(Math.cos(a)*r,y,Math.sin(a)*r*.94);
+    if(prev)W.tri(cen,prev,p,col,below,0,0,em);
+    prev=p;
+  }
 }
-function handleTouchEnd(e) { e.preventDefault(); if (!touchMoved && Date.now() - touchStartTime < 300 && e.changedTouches.length === 1) { const t = e.changedTouches[0]; if (placingHouse || placingFarm || placingBar) handlePlacement(t.clientX, t.clientY); } isDragging = false; canvas.classList.remove('dragging'); }
-
-function handlePlacement(clientX, clientY) {
-    const { x: clickX, y: clickY } = getCanvasCoords(clientX, clientY);
-    if (placingHouse) {
-        if (state.houses.some(h => Math.hypot(clickX - h.x, clickY - h.y) < 60)) { showEvent('Слишком близко!'); return; }
-        const cost = getHouseCost();
-        if (state.money >= cost) { state.money -= cost; state.houseCount++; state.houses.push({ x: clickX, y: clickY, logs: 0 }); placingHouse = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); showEvent('🏠 Дом построен!', '#4CAF50'); updateUI(); }
-    } else if (placingFarm) {
-        if (state.treeFarms.some(f => Math.hypot(clickX - f.x, clickY - f.y) < 60)) { showEvent('Слишком близко!'); return; }
-        const cost = getFarmCost();
-        if (state.money >= cost) { state.money -= cost; state.farmCount++; const farm = { x: clickX, y: clickY, cows: [] }; for (let i = 0; i < 2; i++) farm.cows.push({ x: clickX + (Math.random()-0.5)*60, y: clickY + (Math.random()-0.5)*60, angle: Math.random()*Math.PI*2, speed: 0.3+Math.random()*0.3 }); state.treeFarms.push(farm); placingFarm = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); showEvent('🏚️ Ферма! 🐄', '#4CAF50'); updateUI(); }
-    } else if (placingBar) {
-        if (state.bars.some(b => Math.hypot(clickX - b.x, clickY - b.y) < 60)) { showEvent('Слишком близко!'); return; }
-        const cost = getBarCost();
-        if (state.money >= cost) { state.money -= cost; state.barCount++; state.bars.push({ x: clickX, y: clickY, customers: 0 }); placingBar = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); showEvent('🍺 Бар!', '#ff9800'); updateUI(); }
+var ICO=(function(){
+  var t=(1+Math.sqrt(5))/2;
+  var V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];
+  for(var i=0;i<V.length;i++)V[i]=nrm(V[i]);
+  var F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+         [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  var levels=[{V:V,F:F}];
+  for(var s=0;s<2;s++){
+    var pv=levels[s].V.slice(),pf=levels[s].F,nf=[];
+    for(var f=0;f<pf.length;f++){
+      var a=pv[pf[f][0]],b=pv[pf[f][1]],c=pv[pf[f][2]];
+      var ia=pv.length;pv.push(nrm(add(a,b)));
+      var ib=pv.length;pv.push(nrm(add(b,c)));
+      var ic=pv.length;pv.push(nrm(add(c,a)));
+      nf.push([pf[f][0],ia,ic],[ia,pf[f][1],ib],[ic,ib,pf[f][2]],[ia,ib,ic]);
     }
+    levels.push({V:pv,F:nf});
+  }
+  return levels;
+})();
+function ico(W,cx,cy,cz,r,sub,col,jit,em,sx,sy,sz){
+  var L=ICO[sub],V=L.V,Fc=L.F,cen=[cx,cy,cz];
+  sx=sx||1;sy=sy||1;sz=sz||1;
+  for(var k=0;k<Fc.length;k++){
+    var A=V[Fc[k][0]],B=V[Fc[k][1]],D=V[Fc[k][2]];
+    var ra=r*(1+(jit?hAt(A)*jit:0)),rb=r*(1+(jit?hAt(B)*jit:0)),rc=r*(1+(jit?hAt(D)*jit:0));
+    W.tri([cx+A[0]*ra*sx,cy+A[1]*ra*sy,cz+A[2]*ra*sz],
+          [cx+B[0]*rb*sx,cy+B[1]*rb*sy,cz+B[2]*rb*sz],
+          [cx+D[0]*rc*sx,cy+D[1]*rc*sy,cz+D[2]*rc*sz],col,cen,0,0,em||0);
+  }
+}
+function blob(W,F,x,y,z,r,col,em,sx,sy,sz){
+  var p=F.p(x,y,z);
+  ico(W,p[0],p[1],p[2],r,0,col,0,em,sx||1,sy||1,sz||1);
+}
+function joint(piv,a,off){
+  var c=Math.cos(a),s=Math.sin(a);
+  return [piv[0]+off[0],piv[1]+off[1]*c-off[2]*s,piv[2]+off[1]*s+off[2]*c];
 }
 
-canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.3, Math.min(3, zoom * (e.deltaY > 0 ? 0.9 : 1.1))); });
-canvas.addEventListener('mousedown', e => { if (e.button === 2) return; if (placingHouse || placingFarm || placingBar) handlePlacement(e.clientX, e.clientY); else { isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY; cameraStartX = cameraX; cameraStartY = cameraY; canvas.classList.add('dragging'); } });
-canvas.addEventListener('mousemove', e => { if (isDragging) { cameraX = cameraStartX + (e.clientX - dragStartX) / zoom; cameraY = cameraStartY + (e.clientY - dragStartY) / zoom; } });
-canvas.addEventListener('mouseup', () => { isDragging = false; canvas.classList.remove('dragging'); });
-
-function zoomIn() { zoom = Math.min(3, zoom * 1.2); }
-function zoomOut() { zoom = Math.max(0.3, zoom / 1.2); }
-
-function formatNum(n) { if (n === undefined || n === null || isNaN(n)) return '0'; if (n < 1000) return Math.floor(n).toString(); if (n < 1e6) return (n/1e3).toFixed(1) + 'K'; if (n < 1e9) return (n/1e6).toFixed(2) + 'M'; if (n < 1e12) return (n/1e9).toFixed(2) + 'B'; return (n/1e12).toFixed(2) + 'T'; }
-
-function getChopTime() { return Math.max(300, 3000 - (state.upgrades.chopSpeed || 0) * 200); }
-function getWalkSpeed() { return 2.5 + (state.upgrades.walkSpeed || 0) * 0.2; }
-function getLogPrice() { return (40 + (state.upgrades.logPrice || 0) * 8) * state.eventBonus.price; }
-function getWorkerCost() { const d = Math.max(0.3, 1 - (state.upgrades.workerDiscount || 0) * 0.08); const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(50 * Math.pow(1.25, state.workerCount || 0) * d * legacyDiscount); }
-function getHouseCost() { const d = Math.max(0.3, 1 - (state.upgrades.houseDiscount || 0) * 0.08); const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(200 * Math.pow(1.35, state.houseCount || 0) * d * legacyDiscount); }
-function getFarmCost() { const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(1000 * Math.pow(1.45, state.farmCount || 0) * legacyDiscount); }
-function getBarCost() { const legacyDiscount = 1 - (getLegacyEffect('forestBargain') || 0) / 100; return Math.floor(2000 * Math.pow(1.5, state.barCount || 0) * legacyDiscount); }
-function getUpgradeCost(key) { const u = UPGRADES[key]; return Math.floor(u.baseCost * Math.pow(u.costMult, state.upgrades[key] || 0)); }
-function getFarmEcoPerSec() { return 0.1 + (state.upgrades.ecoYield || 0) * 0.05 + (getLegacyEffect('greenAura') || 0); }
-function getStaminaRegen() { return 5 + (state.upgrades.staminaRegen || 0) * 3; }
-function getHappinessBoost() { return 3 + (state.upgrades.happinessBoost || 0) * 2; }
-function getMaxStamina() { return 100 + (getLegacyEffect('ironWill') || 0); }
-function getPrestigeMultiplier(ecoPoints) { return 1 + Math.log10(ecoPoints / 100 + 1) * 0.2; }
-
-// ФОРМУЛА МЯГКОГО ПОТОЛКА для престиж-улучшений
-function getLegacyEffect(key) {
-    const u = LEGACY_UPGRADES[key];
-    const level = state.legacy[key] || 0;
-    if (level === 0) return 0;
-    return u.baseEffect * level / (1 + level * u.effectDecay);
+function buildPlanetGeo(W){
+  var b=biome(S.planet),R=b.R,L=ICO[2],V=L.V,Fc=L.F;
+  FNn=Fc.length;
+  FN=new Float32Array(FNn*3);FH=new Float32Array(FNn);FC=new Array(FNn);
+  W.layer(0);
+  for(var k=0;k<Fc.length;k++){
+    var A=V[Fc[k][0]],B=V[Fc[k][1]],D=V[Fc[k][2]];
+    var ra=R*(1+hAt(A)*HAMP),rb=R*(1+hAt(B)*HAMP),rc=R*(1+hAt(D)*HAMP);
+    var pa=[A[0]*ra,A[1]*ra,A[2]*ra];
+    var pb=[B[0]*rb,B[1]*rb,B[2]*rb];
+    var pc=[D[0]*rc,D[1]*rc,D[2]*rc];
+    var n=nrm(cross(sub(pb,pa),sub(pc,pa)));
+    var cen=[(pa[0]+pb[0]+pc[0])/3,(pa[1]+pb[1]+pc[1])/3,(pa[2]+pb[2]+pc[2])/3];
+    if(dot(n,cen)<0)n=mul(n,-1);
+    var h=dot(n,pa);
+    var mid=nrm([(A[0]+B[0]+D[0])/3,(A[1]+B[1]+D[1])/3,(A[2]+B[2]+D[2])/3]);
+    var hh=clamp(hAt(mid)*.5+.5,0,1);
+    var col=hh<.42?mixc(b.lo,b.mid,hh/.42):mixc(b.mid,b.hi,(hh-.42)/.58);
+    col=scaleC(col,.94+((k*2654435761)%1000)/1000*.12);
+    FN[k*3]=n[0];FN[k*3+1]=n[1];FN[k*3+2]=n[2];FH[k]=h;FC[k]=col;
+    W.tri(pa,pb,pc,col,[0,0,0],0,0,0);
+  }
+}
+function buildTree(W,t){
+  var b=biome(S.planet),s=t.s,g=groundAt(t.d);
+  var F=new Frame(mul(t.d,g.r-.9),t.d,t.spin,1);
+  var seg=SG(6);
+  W.layer(1);disc(W,F,13*s,SG(8),scaleC(g.col,.5),0,.4);
+  W.layer(2);
+  if(t.v===2){
+    tube(W,F,[0,0,0],[0,15*s,0],3*s,1.8*s,seg,b.trunk,0,false);
+    tube(W,F,[0,10*s,0],[6.5*s,17*s,2*s],1.2*s,.7*s,SG(4),b.trunk,0,false);
+    blob(W,F,0,23*s,0,10.5*s,b.leaf[1],0,1,.85,1);
+    blob(W,F,-7*s,19*s,3*s,6.6*s,b.leaf[0],0,1,.9,1);
+    blob(W,F,7*s,20*s,-2*s,7*s,b.leaf2,0,1,.9,1);
+  }else{
+    tube(W,F,[0,0,0],[0,12*s,0],3*s,1.5*s,seg,b.trunk,0,false);
+    var layers=t.v===1?4:3;
+    for(var i=0;i<layers;i++){
+      var r=(13.4-i*2.7)*s,yy=(8.5+i*7.2)*s,hh=14.5*s;
+      cone(W,F,r,hh,seg,0,yy,0,b.leaf[i%3],0,(yy+hh)*.02,t.sw);
+    }
+  }
+}
+function buildRock(W,r){
+  var g=groundAt(r.d),base=mul(r.d,g.r-1.5);
+  W.layer(2);
+  ico(W,base[0],base[1],base[2],4.4*r.s,0,mixc(g.col,C('#8b93a6'),.66),.18,0,1,.68,1.12);
+}
+function buildHouse(W,h){
+  var g=groundAt(h.d),F=new Frame(mul(h.d,g.r-1.1),h.d,h.spin,1);
+  var log=C('#b08c5e'),logD=C('#8a6b46'),dark=C('#5c3618'),stone=C('#868e9e');
+  var seg=SG(5);
+  W.layer(1);disc(W,F,27,SG(10),scaleC(g.col,.44),0,.4);
+  W.layer(2);
+  box(W,F,36,3.6,34,0,0,0,stone,0);
+  var rows=DET()?5:3;
+  for(var i=0;i<rows;i++){
+    var y=4.8+i*(21/rows),c=i%2?log:logD;
+    tube(W,F,[-17,y,-15],[17,y,-15],2.2,2.2,seg,c,0,true);
+    tube(W,F,[-17,y,15],[17,y,15],2.2,2.2,seg,c,0,true);
+    tube(W,F,[-15,y,-17],[-15,y,17],2.2,2.2,seg,i%2?logD:log,0,true);
+    tube(W,F,[15,y,-17],[15,y,17],2.2,2.2,seg,i%2?logD:log,0,true);
+  }
+  box(W,F,29,21,29,0,3.6,0,scaleC(log,.66),0);
+  gable(W,F,41,17,37,0,25.7,0,C('#357a3c'),0);
+  tube(W,F,[0,42.7,-19],[0,42.7,19],1.7,1.7,SG(5),C('#245229'),0,true);
+  box(W,F,7,16,7,10,30,7,stone,0);
+  box(W,F,8.6,2.2,8.6,10,46,7,C('#646c7c'),0);
+  box(W,F,10,16.5,1.6,0,3.6,16.2,C('#4a2c17'),0);
+  box(W,F,1.5,1.5,1.6,3.4,11,17,C('#ffd447'),1.1);
+  [-10.5,10.5].forEach(function(x){
+    box(W,F,9,9,1.4,x,12,16.2,dark,0);
+    box(W,F,6.8,6.8,1.6,x,13.1,16.5,C('#ffd447'),1.5);
+  });
+  box(W,F,22,2.2,10,0,1.6,21,log,0);
+  if(DET()){
+    box(W,F,1.4,8,8,-16.4,13,0,dark,0);
+    box(W,F,1.6,6,6,-16.8,14,0,C('#ffd447'),1.3);
+    blob(W,F,0,14.5,25,1.7,C('#ffb020'),1.8);
+  }
+}
+function buildFarm(W,f){
+  var g=groundAt(f.d),F=new Frame(mul(f.d,g.r-1.1),f.d,f.spin,1);
+  var red=C('#ad4527'),brown=C('#7a5a0e'),cream=C('#f6ecd8'),seg=SG(6);
+  W.layer(1);disc(W,F,32,SG(10),scaleC(g.col,.44),0,.4);
+  W.layer(2);
+  box(W,F,43,3.6,39,0,0,0,C('#868e9e'),0);
+  box(W,F,40,26,36,0,3.6,0,red,0);
+  box(W,F,40.9,1.4,36.9,0,14,0,C('#85301b'),0);
+  gable(W,F,47,19,41,0,29.6,0,brown,0);
+  box(W,F,17,19,1.6,0,3.6,18.6,C('#3a2412'),0);
+  tube(W,F,[-7.5,4,19.4],[7.5,21,19.4],1,1,SG(4),cream,.3,false);
+  tube(W,F,[7.5,4,19.4],[-7.5,21,19.4],1,1,SG(4),cream,.3,false);
+  box(W,F,8,7,1.6,0,33,19,C('#ffd447'),1.3);
+  tube(W,F,[27,0,-9],[27,43,-9],6.4,6.4,seg,C('#d3dced'),0,false);
+  cone(W,F,7,8.5,seg,27,43,-9,C('#9aa9bf'),0);
+  var posts=DET()?6:3;
+  for(var p=0;p<posts;p++){
+    var x=-30+p*(60/(posts-1));
+    tube(W,F,[x,0,27],[x,10,27],1.2,1.2,SG(4),brown,0,false);
+  }
+  tube(W,F,[-30,8,27],[30,8,27],.9,.9,SG(4),brown,0,false);
+  box(W,F,11,7.5,9,-27,3.6,-15,C('#e0bd60'),0);
+}
+function buildBar(W,b){
+  var g=groundAt(b.d),F=new Frame(mul(b.d,g.r-1.1),b.d,b.spin,1);
+  var wall=C('#7a4468'),roof=C('#432642'),seg=SG(6);
+  W.layer(1);disc(W,F,28,SG(10),scaleC(g.col,.44),0,.4);
+  W.layer(2);
+  box(W,F,38,3.6,35,0,0,0,C('#868e9e'),0);
+  box(W,F,34,24,32,0,3.6,0,wall,0);
+  box(W,F,34.9,1.4,32.9,0,14,0,C('#57304d'),0);
+  gable(W,F,42,16,38,0,27.6,0,roof,0);
+  box(W,F,11,17,1.6,0,3.6,16.6,C('#2a1428'),0);
+  box(W,F,16,12,2,0,18,17,C('#ffd447'),1.6);
+  tube(W,F,[-4.6,20.5,18.4],[-4.6,26.5,18.4],2.8,2.8,seg,C('#fff6e0'),1.1,true);
+  [-11.5,11.5].forEach(function(x){
+    box(W,F,8,8,1.4,x,12,16.4,C('#2a1428'),0);
+    box(W,F,6,6,1.6,x,13,16.7,C('#ff9d3d'),1.4);
+  });
+  tube(W,F,[20,0,12],[20,10,12],4.6,4.2,seg,C('#96632f'),0,true);
+  if(DET()){
+    tube(W,F,[-19,0,17],[-19,18,17],1,1,SG(4),C('#432642'),0,false);
+    blob(W,F,-19,19.5,17,2.3,C('#ff4d9d'),1.9);
+  }
+}
+function buildCow(W,c){
+  var g=groundAt(c.d),F=new Frame(mul(c.d,g.r-.5),c.d,c.spin,1);
+  var white=C('#f6f1e6'),black=C('#2a2e42'),seg=SG(4);
+  W.layer(1);disc(W,F,11,SG(7),scaleC(g.col,.48),0,.35);
+  W.layer(2);
+  box(W,F,19,11,11,0,6.5,0,white,0);
+  box(W,F,6.6,4.6,11.5,-4,9.5,0,black,0);
+  box(W,F,7.8,7.6,7.6,12,9.5,0,white,0);
+  box(W,F,3.6,3.6,5.6,16,9.5,0,C('#e8b0a8'),0);
+  [[-6.4,3.6],[-6.4,-3.6],[6,3.6],[6,-3.6]].forEach(function(l){
+    tube(W,F,[l[0],0,l[1]],[l[0],6.5,l[1]],1.4,1.2,seg,black,0,false);
+  });
+}
+function buildWorker(W,w){
+  var moving=(w.state==='run'||w.state==='carry'||w.state==='gohome'||w.state==='gobar');
+  var chopping=w.state==='chop';
+  var cyc=w.bob;
+  var bob=moving?Math.abs(Math.sin(cyc))*1.5:(chopping?Math.abs(Math.sin(w.swing))*.5:0);
+  var g=groundAt(w.d),base=mul(w.d,g.r-.5);
+  var F0=new Frame(base,w.d,w.spin,1);
+  var mSt=maxStam();
+  var ringC=(w.state==='rest'||w.state==='gohome')?C('#3b9dff'):(w.state==='drink'||w.state==='gobar')?C('#ff4d9d'):(w.stam<mSt*.2||w.mood<30)?C('#ff3b5c'):C('#8fd94f');
+  var seg=SG(5);
+  W.layer(1);
+  disc(W,F0,9.6,SG(8),scaleC(g.col,.44),0,.35);
+  disc(W,F0,7.7,SG(8),scaleC(ringC,.9),.6,.5);
+  W.layer(2);
+  var F=new Frame(add(base,mul(w.d,bob)),w.d,w.spin,1);
+  var skin=C('#ffdbac'),shirt=C('#4278e0'),vest=C('#ff8c1a'),pants=C('#39456b');
+  var lean=moving?.16:(chopping?Math.sin(w.swing)*.14:0);
+  var hip=[0,9.2,0];
+  for(var L=0;L<2;L++){
+    var sx=L?2.9:-2.9;
+    var ph2=moving?Math.sin(cyc+(L?Math.PI:0)):0;
+    var tA=ph2*.62,kA=Math.max(0,-ph2)*.7;
+    var hp=[sx,hip[1],0];
+    var knee=joint(hp,tA,[0,-4.6,0]);
+    var ankle=joint(knee,tA+kA,[0,-4.4,0]);
+    tube(W,F,hp,knee,1.9,1.5,seg,pants,0,false);
+    tube(W,F,knee,ankle,1.5,1.3,seg,C('#453322'),0,false);
+  }
+  var pelvis=joint(hip,lean,[0,0,0]);
+  var chest=joint(hip,lean,[0,7.4,0]);
+  box(W,F,9.4,3.4,6.4,pelvis[0],pelvis[1]-1.4,pelvis[2],pants,0);
+  tube(W,F,[pelvis[0],pelvis[1]+1,pelvis[2]],[chest[0],chest[1],chest[2]],4.6,4.9,seg,shirt,0,false);
+  tube(W,F,[pelvis[0],pelvis[1]+2.6,pelvis[2]],[chest[0],chest[1]-1.8,chest[2]],4.9,5.1,seg,vest,.22,false);
+  var head=joint(chest,lean,[0,4.4,.3]);
+  tube(W,F,chest,head,1.5,1.5,seg,skin,0,false);
+  box(W,F,6.6,6.6,6.4,head[0],head[1]-1.4,head[2],skin,0);
+  var helm=joint(chest,lean,[0,6.4,.3]);
+  cone(W,F,4.6,3.6,SG(7),helm[0],helm[1],helm[2],C('#ff6b2c'),0);
+  box(W,F,10.4,1.3,10.4,helm[0],helm[1]-.4,helm[2],C('#ffb020'),0);
+  var shL=joint(chest,lean,[-5.2,-.4,0]),shR=joint(chest,lean,[5.2,-.4,0]);
+  if(chopping){
+    var aA=-1.9+Math.sin(w.swing)*1.5;
+    var hL=joint(shL,aA,[0,-8,0]),hR=joint(shR,aA,[0,-8,0]);
+    tube(W,F,shL,hL,1.5,1.2,seg,shirt,0,false);
+    tube(W,F,shR,hR,1.5,1.2,seg,shirt,0,false);
+    var grip=mul(add(hL,hR),.5);
+    var dirA=nrm(joint([0,0,0],aA-.5,[0,-1,0]));
+    tube(W,F,grip,add(grip,mul(dirA,12)),1.05,.9,seg,C('#8a5a2a'),0,false);
+    var bc=add(grip,mul(dirA,13.4));
+    box(W,F,6.4,4.2,1.7,bc[0],bc[1]-2,bc[2],C('#e2eaf7'),.4);
+    var pr=Math.min(1,w.prog/chopMs()),segs=Math.max(1,Math.round(pr*10));
+    for(var i2=0;i2<segs;i2++){
+      var an=-Math.PI/2+i2/10*6.283,an2=-Math.PI/2+(i2+.8)/10*6.283;
+      W.quad(F.p(Math.cos(an)*14,15,Math.sin(an)*14),F.p(Math.cos(an2)*14,15,Math.sin(an2)*14),
+             F.p(Math.cos(an2)*15.9,15,Math.sin(an2)*15.9),F.p(Math.cos(an)*15.9,15,Math.sin(an)*15.9),
+             C('#ffd447'),F.p(0,0,0),0,0,1.5);
+    }
+  }else{
+    var sw2=moving?Math.sin(cyc)*.55:(w.state==='carry'?-1.15:.12);
+    var hL2=joint(shL,sw2,[0,-8,0]),hR2=joint(shR,-sw2,[0,-8,0]);
+    tube(W,F,shL,hL2,1.5,1.2,seg,shirt,0,false);
+    tube(W,F,shR,hR2,1.5,1.2,seg,shirt,0,false);
+    if(w.state!=='carry'){
+      tube(W,F,hR2,add(hR2,[2.4,-6,3]),.95,.85,SG(4),C('#8a5a2a'),0,false);
+      box(W,F,4.4,2.8,1.4,hR2[0]+2.8,hR2[1]-7.4,hR2[2]+3.4,C('#d3dced'),0);
+    }
+  }
+  if(w.state==='carry'){
+    var lp=joint(chest,lean,[0,6.2,1.2]);
+    tube(W,F,[lp[0]-9,lp[1],lp[2]],[lp[0]+9,lp[1],lp[2]],2.6,2.6,SG(6),C('#8a5a2a'),0,true);
+  }
+  if(w.state==='drink'){
+    var mh=joint(shR,-1.5,[0,-7,2]);
+    tube(W,F,mh,add(mh,[0,4.4,0]),2.1,2.1,SG(6),C('#ffd447'),1.3,true);
+  }
+}
+function buildWoodPile(W,h){
+  var n=Math.min(DET()?6:3,h.logs);
+  if(n<=0)return;
+  var g=groundAt(h.d),F=new Frame(mul(h.d,g.r-.5),h.d,h.spin,1);
+  W.layer(2);
+  for(var i=0;i<n;i++){
+    var row=Math.floor(i/3),c2=i%3;
+    tube(W,F,[-25+row*5.6,2.6+c2*4.8,-9],[-25+row*5.6,2.6+c2*4.8,9],2.3,2.3,SG(5),C('#8a5a2a'),0,true);
+  }
 }
 
-function getLegacyCost(key) {
-    const u = LEGACY_UPGRADES[key];
-    const level = state.legacy[key] || 0;
-    return Math.floor(u.baseCost * Math.pow(u.costMult, level));
+var staticW=new Writer(120000),dynW=new Writer(60000),staticN=0;
+function rebuildStatic(){
+  staticW.reset();
+  buildPlanetGeo(staticW);
+  for(var r=0;r<S.rocks.length;r++)buildRock(staticW,S.rocks[r]);
+  for(var h=0;h<S.houses.length;h++)buildHouse(staticW,S.houses[h]);
+  for(var f=0;f<S.farms.length;f++)buildFarm(staticW,S.farms[f]);
+  for(var b=0;b<S.bars.length;b++)buildBar(staticW,S.bars[b]);
+  for(var t=0;t<S.trees.length;t++){
+    var tr=S.trees[t];tr.vs=staticW.n;
+    if(tr.alive)buildTree(staticW,tr);
+    tr.vc=staticW.n-tr.vs;
+  }
+  staticN=staticW.n;
+  dirtyStatic=false;
+}
+function hideTree(t){
+  if(!t.vc)return;
+  var s=t.vs*12,e=(t.vs+t.vc)*12;
+  for(var i=s;i<e;i++)staticW.d[i]=0;
 }
 
-function getLegacyEffectNext(key) {
-    const u = LEGACY_UPGRADES[key];
-    const level = (state.legacy[key] || 0) + 1;
-    const current = getLegacyEffect(key);
-    const next = u.baseEffect * level / (1 + level * u.effectDecay);
-    return next - current;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var MAXT=22000;
+var TD=new Float64Array(MAXT),TX=new Float32Array(MAXT*6),TL=new Uint8Array(MAXT),TC=new Array(MAXT);
+var TN=0,order=[];
+var colCache={},colCacheN=0;
+function colStr(r,g,b){
+  var ri=clamp(r*255|0,0,255),gi=clamp(g*255|0,0,255),bi=clamp(b*255|0,0,255);
+  var k=(ri<<16)|(gi<<8)|bi,s=colCache[k];
+  if(s)return s;
+  if(colCacheN>12000){colCache={};colCacheN=0;}
+  s='rgb('+ri+','+gi+','+bi+')';colCache[k]=s;colCacheN++;return s;
+}
+function radGrad(x0,y0,r0,x1,y1,r1){
+  if(!isFinite(x0)||!isFinite(y0)||!isFinite(x1)||!isFinite(y1))return null;
+  r0=isFinite(r0)?Math.max(0,Math.min(9000,r0)):0;
+  r1=isFinite(r1)?Math.max(0,Math.min(9000,r1)):0;
+  try{return ctx.createRadialGradient(x0,y0,r0,x1,y1,r1);}catch(e){return null;}
+}
+function shade(nx,ny,nz,cx,cy,cz,r,g,b,em,fogC,fogD,planet){
+  var vx=eyePos[0]-cx,vy=eyePos[1]-cy,vz=eyePos[2]-cz;
+  var vl=Math.hypot(vx,vy,vz);
+  if(!isFinite(vl)||vl<1e-6)return colStr(r,g,b);
+  vx/=vl;vy/=vl;vz/=vl;
+  var nl=nx*LIGHT[0]+ny*LIGHT[1]+nz*LIGHT[2];
+  var key=Math.max(0,nl);
+  var wrap=clamp(nl*.5+.5,0,1);
+  var diff=key*1.06+wrap*wrap*.26;
+  var nv=Math.max(0,nx*vx+ny*vy+nz*vz);
+  var rim=Math.pow(1-nv,3);
+  var rimW=planet?.10:.30;
+  var fill=Math.max(0,nx*FILLD[0]+ny*FILLD[1]+nz*FILLD[2]);
+  var sky=.5+.5*ny;
+  var amb=(planet?.34:.30)+.14*sky;
+  var rr=r*(amb+diff)+rim*rimW*.22+fill*.13*.60+r*em*1.6;
+  var gg=g*(amb+diff)+rim*rimW*.95+fill*.13*.30+g*em*1.6;
+  var bb=b*(amb+diff)+rim*rimW*.90+fill*.13*.95+b*em*1.6;
+  var fg=1-Math.exp(-Math.pow(vl*fogD,2));fg=Math.min(isFinite(fg)?fg:0,planet?.26:.42);
+  return colStr(rr+(fogC[0]-rr)*fg,gg+(fogC[1]-gg)*fg,bb+(fogC[2]-bb)*fg);
+}
+function collect(Wr,count,time,fogC,fogD){
+  if(!Wr||!Wr.d||!Wr.lay)return;
+  var d=Wr.d,lays=Wr.lay,n=Math.min(count,Wr.n);
+  var m0=VP[0],m1=VP[1],m3=VP[3],m4v=VP[4],m5=VP[5],m7=VP[7],
+      m8=VP[8],m9=VP[9],m11=VP[11],m12=VP[12],m13=VP[13],m15=VP[15];
+  var ex=eyePos[0],ey=eyePos[1],ez=eyePos[2];
+  for(var i=0;i<n;i+=3){
+    if(TN>=MAXT)break;
+    var o=i*12;
+    var ax=d[o],ay=d[o+1],az=d[o+2];
+    var bx=d[o+12],by=d[o+13],bz=d[o+14];
+    var cx=d[o+24],cy=d[o+25],cz=d[o+26];
+    if(ax===0&&ay===0&&az===0&&bx===0&&by===0&&bz===0)continue;
+    var nx=d[o+3],ny=d[o+4],nz=d[o+5];
+    var sw=d[o+9],phz=d[o+10],em=d[o+11];
+    if(sw>0){
+      var wv=Math.sin(time*1.15+phz)*.62+Math.sin(time*2.6+phz*1.7)*.24;
+      var dx=wv*sw,dz=wv*sw*.55;
+      ax+=dx;az+=dz;bx+=dx;bz+=dz;cx+=dx;cz+=dz;
+    }
+    var mx=(ax+bx+cx)/3,my=(ay+by+cy)/3,mz=(az+bz+cz)/3;
+    if(nx*(mx-ex)+ny*(my-ey)+nz*(mz-ez)>=0)continue;
+    var lay=lays[(i/3)|0]||0;
+    /* ИСПРАВЛЕНИЕ: проверка behindPlanet только для объектов над поверхностью */
+    if(lay>0 && behindPlanet([mx,my,mz]))continue;
+    var aw=m3*ax+m7*ay+m11*az+m15;
+    var bw=m3*bx+m7*by+m11*bz+m15;
+    var cw=m3*cx+m7*cy+m11*cz+m15;
+    if(aw<=.02||bw<=.02||cw<=.02)continue;
+    var x0=((m0*ax+m4v*ay+m8*az+m12)/aw*.5+.5)*W;
+    var y0=(.5-(m1*ax+m5*ay+m9*az+m13)/aw*.5)*H;
+    var x1=((m0*bx+m4v*by+m8*bz+m12)/bw*.5+.5)*W;
+    var y1=(.5-(m1*bx+m5*by+m9*bz+m13)/bw*.5)*H;
+    var x2=((m0*cx+m4v*cy+m8*cz+m12)/cw*.5+.5)*W;
+    var y2=(.5-(m1*cx+m5*cy+m9*cz+m13)/cw*.5)*H;
+    var minx=Math.min(x0,x1,x2),maxx=Math.max(x0,x1,x2);
+    var miny=Math.min(y0,y1,y2),maxy=Math.max(y0,y1,y2);
+    if(maxx<-2||minx>W+2||maxy<-2||miny>H+2)continue;
+    if(maxx-minx<.35&&maxy-miny<.35)continue;
+    var t=TN++;
+    TD[t]=(aw+bw+cw)/3;TL[t]=lay;
+    var q=t*6;
+    TX[q]=x0;TX[q+1]=y0;TX[q+2]=x1;TX[q+3]=y1;TX[q+4]=x2;TX[q+5]=y2;
+    TC[t]=shade(nx,ny,nz,mx,my,mz,d[o+6],d[o+7],d[o+8],em,fogC,fogD,lay===0);
+  }
+}
+var starPts=[];
+function buildStars(){
+  starPts=[];
+  var n=DET()?460:240;
+  for(var i=0;i<n;i++){
+    var d=dirOf(Math.random()*6.283,Math.acos(2*Math.random()-1));
+    var tint=Math.random();
+    starPts.push({p:mul(d,3600+Math.random()*900),s:.7+Math.random()*1.7,ph:Math.random()*6.283,
+      c:tint<.6?'#dfe9ff':tint<.8?'#bfdcfc':tint<.93?'#ffe6bd':'#dbc4ff'});
+  }
+}
+function drawHalo(c0,haloR,b,R,Rr,tilt){
+  if(!c0||!(haloR>1))return;
+  var ag=radGrad(c0.x,c0.y,haloR*.97,c0.x,c0.y,haloR*1.20);
+  if(ag){
+    ag.addColorStop(0,'rgba(0,0,0,0)');
+    ag.addColorStop(.35,'rgba('+(b.rim[0]*255|0)+','+(b.rim[1]*255|0)+','+(b.rim[2]*255|0)+',.20)');
+    ag.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=ag;ctx.beginPath();ctx.arc(c0.x,c0.y,haloR*1.20,0,6.283);ctx.fill();
+  }
+  ctx.strokeStyle='rgba('+(b.rim[0]*255|0)+','+(b.rim[1]*255|0)+','+(b.rim[2]*255|0)+',.28)';
+  ctx.lineWidth=1.6;ctx.beginPath();
+  var started=false;
+  for(var a=0;a<=64;a++){
+    var an=a/64*6.283;
+    var qp=[Math.cos(an)*Rr,Math.sin(an)*Rr*Math.sin(tilt),Math.sin(an)*Rr*Math.cos(tilt)];
+    var qv=sub(qp,eyePos),ql=len(qv);
+    if(raySphere(eyePos,nrm(qv),R*.99)<ql-1){started=false;continue;}
+    var pr=project(qp);
+    if(!pr){started=false;continue;}
+    if(!started){ctx.moveTo(pr.x,pr.y);started=true;}else ctx.lineTo(pr.x,pr.y);
+  }
+  ctx.stroke();
+}
+function render(now){
+  var b=biome(S.planet),R=PR(),t=now*.001;
+  updateCam();
+  if(dirtyStatic){try{rebuildStatic();}catch(e){dirtyStatic=false;showErr(e);}}
+  dynW.reset();
+  var ma=t*.22,Rr=R*1.52,tilt=.42;
+  var mp=[Math.cos(ma)*Rr,Math.sin(ma)*Rr*Math.sin(tilt),Math.sin(ma)*Rr*Math.cos(tilt)];
+  var mv=sub(mp,eyePos),ml=len(mv);
+  if(raySphere(eyePos,nrm(mv),R*.99)>ml-1){
+    dynW.layer(2);
+    ico(dynW,mp[0],mp[1],mp[2],Math.max(5,R*.022),1,C('#c3cde4'),.07,0);
+  }
+  for(var hp=0;hp<S.houses.length;hp++)buildWoodPile(dynW,S.houses[hp]);
+  var cowN=Math.min(S.cows.length,16);
+  for(var i=0;i<cowN;i++)buildCow(dynW,S.cows[i]);
+  for(var j=0;j<S.workers.length;j++)buildWorker(dynW,S.workers[j]);
+  for(var k=0;k<chips.length;k++){
+    var ch=chips[k];
+    dynW.layer(2);
+    box(dynW,new Frame(ch.p,nrm(ch.p),ch.r,1),ch.s*2,ch.s*2,ch.s*2,0,0,0,C('#96632f'),0);
+  }
+  var ghostHit=null;
+  if(placing&&lastPointer){
+    ghostHit=pickPlanet(lastPointer[0],lastPointer[1]);
+    if(ghostHit){
+      var ghost={d:ghostHit.d,spin:0,logs:0,cust:0,ph:0};
+      dynW.layer(2);
+      if(placing==='house')buildHouse(dynW,ghost);
+      else if(placing==='farm')buildFarm(dynW,ghost);
+      else buildBar(dynW,ghost);
+    }
+  }
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  var fogD=1/Math.max(1,cam.d*6.5);
+  for(var s=0;s<starPts.length;s++){
+    var st=starPts[s],pp=project(st.p);
+    if(!pp)continue;
+    ctx.globalAlpha=.28+.5*Math.abs(Math.sin(t*.7+st.ph));
+    ctx.fillStyle=st.c;ctx.fillRect(pp.x,pp.y,st.s,st.s);
+  }
+  ctx.globalAlpha=1;
+  var sunP=project(mul(LIGHT,R*3.4));
+  if(sunP&&!behindPlanet(mul(LIGHT,R*3.4))){
+    var sr=Math.min(9000,R*.62*(FOC/sunP.w));
+    var sg=radGrad(sunP.x,sunP.y,0,sunP.x,sunP.y,sr);
+    if(sg){
+      sg.addColorStop(0,'rgba(255,246,208,.5)');sg.addColorStop(.35,'rgba(255,206,120,.16)');
+      sg.addColorStop(1,'rgba(255,190,90,0)');
+      ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sunP.x,sunP.y,sr,0,6.283);ctx.fill();
+    }
+  }
+  TN=0;
+  collect(staticW,staticN,t,b.fog,fogD);
+  collect(dynW,dynW.n,t,b.fog,fogD);
+  order.length=TN;
+  for(var q2=0;q2<TN;q2++)order[q2]=q2;
+  order.sort(function(a,b2){
+    var la=TL[a],lb=TL[b2];
+    if(la!==lb)return la-lb;
+    return TD[b2]-TD[a];
+  });
+  var c0=project([0,0,0]),edge=project(mul(camRight,R)),haloR=0;
+  if(c0&&edge)haloR=Math.hypot(edge.x-c0.x,edge.y-c0.y);
+  ctx.lineJoin='round';
+  var planetDone=false;
+  for(var n2=0;n2<TN;n2++){
+    var id=order[n2];
+    if(!planetDone&&TL[id]>0){planetDone=true;drawHalo(c0,haloR,b,R,Rr,tilt);}
+    var o2=id*6;
+    var x0=TX[o2],y0=TX[o2+1],x1=TX[o2+2],y1=TX[o2+3],x2=TX[o2+4],y2=TX[o2+5];
+    var col=TC[id]||'#39883f';
+    ctx.fillStyle=col;
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.closePath();ctx.fill();
+    if(Math.abs((x1-x0)*(y2-y0)-(x2-x0)*(y1-y0))*.5>16){ctx.strokeStyle=col;ctx.lineWidth=.8;ctx.stroke();}
+  }
+  if(!planetDone)drawHalo(c0,haloR,b,R,Rr,tilt);
+  for(var s2=0;s2<smoke.length;s2++){
+    var sm=smoke[s2];
+    if(behindPlanet(sm.p))continue;
+    var sp=project(sm.p);
+    if(!sp)continue;
+    var rad=Math.min(9000,Math.max(1,sm.s*(FOC/sp.w)));
+    var sg2=radGrad(sp.x,sp.y,0,sp.x,sp.y,rad);
+    if(!sg2)continue;
+    sg2.addColorStop(0,'rgba(226,233,247,'+clamp(sm.life*.36,0,1).toFixed(3)+')');
+    sg2.addColorStop(1,'rgba(226,233,247,0)');
+    ctx.fillStyle=sg2;ctx.beginPath();ctx.arc(sp.x,sp.y,rad,0,6.283);ctx.fill();
+  }
+  for(var d2=0;d2<dust.length;d2++){
+    var du=dust[d2];
+    if(behindPlanet(du.p))continue;
+    var dp=project(du.p);
+    if(!dp)continue;
+    ctx.globalAlpha=clamp(du.life,0,1)*.42;ctx.fillStyle='#cbb68e';
+    ctx.beginPath();ctx.arc(dp.x,dp.y,clamp(du.s*(FOC/dp.w),.6,300),0,6.283);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  function glowAt(P,size,col,a){
+    if(behindPlanet(P))return;
+    var p=project(P);if(!p)return;
+    var rr=Math.min(9000,Math.max(2,size*(FOC/p.w)));
+    var gg=radGrad(p.x,p.y,0,p.x,p.y,rr);
+    if(!gg)return;
+    gg.addColorStop(0,'rgba('+col+','+a+')');gg.addColorStop(1,'rgba('+col+',0)');
+    ctx.fillStyle=gg;ctx.beginPath();ctx.arc(p.x,p.y,rr,0,6.283);ctx.fill();
+  }
+  for(var h2=0;h2<S.houses.length;h2++)glowAt(surfPoint(S.houses[h2].d,22),24,'255,212,71',.24);
+  for(var b3=0;b3<S.bars.length;b3++)glowAt(surfPoint(S.bars[b3].d,32),27+Math.sin(t*3+S.bars[b3].ph)*5,'255,77,157',.32);
+  if(ghostHit){
+    var okp=true,all=S.houses.concat(S.farms,S.bars);
+    for(var q3=0;q3<all.length;q3++)if(ang(ghostHit.d,all[q3].d)<62/R){okp=false;break;}
+    var gf=new Frame(surfPoint(ghostHit.d,-.6),ghostHit.d,0,1);
+    ctx.strokeStyle=okp?'#8fd94f':'#ff3b5c';ctx.lineWidth=2.4;ctx.setLineDash([8,6]);
+    ctx.beginPath();
+    var st2=false;
+    for(var a4=0;a4<=36;a4++){
+      var an4=a4/36*6.283,pp4=project(gf.p(Math.cos(an4)*42,1.2,Math.sin(an4)*42));
+      if(!pp4){st2=false;continue;}
+      if(!st2){ctx.moveTo(pp4.x,pp4.y);st2=true;}else ctx.lineTo(pp4.x,pp4.y);
+    }
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  var vg=radGrad(W/2,H/2,Math.min(W,H)*.38,W/2,H/2,Math.max(W,H)*.80);
+  if(vg){
+    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(4,7,18,.55)');
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }
+}
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(1,window.innerWidth|0);H=Math.max(1,window.innerHeight|0);
+  FOC=H*0.5/Math.tan(FOV/2);
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  cv.style.width=W+'px';cv.style.height=H+'px';
+}
+resize();
+
+function cleanRes(){
+  for(var i=0;i<S.trees.length;i++){
+    var t=S.trees[i];
+    if(t.res&&(S.workers.indexOf(t.res)<0||!t.alive))t.res=null;
+  }
+}
+function faceTarget(w,tgt){
+  if(!tgt)return;
+  var t=nrm(sub(tgt.d,mul(w.d,dot(tgt.d,w.d))));
+  if(len(t)<1e-4)return;
+  var F0=new Frame([0,0,0],w.d,0,1);
+  var want=Math.atan2(dot(t,F0.r),dot(t,F0.f)),diff=want-w.spin;
+  while(diff>Math.PI)diff-=6.283;
+  while(diff<-Math.PI)diff+=6.283;
+  w.spin+=diff*.24;
+}
+function stepWorkers(dt){
+  var R=PR(),sp=runSpd()/R;
+  var chop=chopMs()/(S.buff.speed*(rushT>0?2.2:1));
+  var regen=5+(S.up.bed||0)*3,joy=legEff('joy'),mSt=maxStam();
+  for(var i=0;i<S.workers.length;i++){
+    var w=S.workers[i];
+    w.mood=clamp(w.mood-dt*2.2+joy*dt,0,100);
+    var eff=sp*(w.stam<mSt*.2?.62:1)*(w.mood<30?.72:1);
+    if(w.wait>0)w.wait-=dt;
+    if(w.state==='idle'){
+      if(w.wait>0)continue;
+      if(w.stam<mSt*.16){w.home=nearestOf(w,S.houses);w.state=w.home?'gohome':'idle';if(!w.home)w.wait=.6;continue;}
+      if(w.mood<26&&S.bars.length&&Math.random()<.5){w.bar=nearestOf(w,S.bars);w.state='gobar';continue;}
+      var t=nearestTree(w);
+      if(t){t.res=w;w.target=t;w.state='run';}else w.wait=.4;
+    }else if(w.state==='run'){
+      if(!w.target||!w.target.alive||w.target.res!==w){w.target=null;w.state='idle';continue;}
+      faceTarget(w,w.target);
+      var left=stepToward(w,w.target,eff*dt);
+      w.stam=Math.max(0,w.stam-dt*2);w.bob+=dt*13;w.dustT-=dt;
+      if(w.dustT<=0){w.dustT=.13;dustP(surfPoint(w.d,2));}
+      if(left<(20*w.target.s)/R){w.state='chop';w.prog=0;w.swing=0;}
+    }else if(w.state==='chop'){
+      if(!w.target||!w.target.alive){w.target=null;w.state='idle';continue;}
+      faceTarget(w,w.target);
+      w.prog+=dt*1000;w.swing+=dt*12;
+      w.stam=Math.max(0,w.stam-dt*4.4);
+      if(Math.sin(w.swing)>.92&&!w.hit){w.hit=true;SFX.chop();chip(surfPoint(w.target,20*w.target.s));}
+      if(Math.sin(w.swing)<0)w.hit=false;
+      if(w.prog>=chop){
+        var tr=w.target;tr.alive=false;tr.res=null;freeTrees=Math.max(0,freeTrees-1);
+        hideTree(tr);
+        for(var c=0;c<7;c++)chip(surfPoint(tr,15*tr.s));
+        SFX.fell();S.totalWood++;S.chopped++;w.cut++;
+        w.target=null;w.state='carry';w.home=nearestOf(w,S.houses);
+        if(!w.home)w.state='idle';
+      }
+    }else if(w.state==='carry'){
+      if(!w.home||S.houses.indexOf(w.home)<0){w.home=nearestOf(w,S.houses);if(!w.home){w.state='idle';continue;}}
+      faceTarget(w,w.home);
+      var lc=stepToward(w,w.home,eff*1.15*dt);
+      w.stam=Math.max(0,w.stam-dt*1.5);w.bob+=dt*12;w.dustT-=dt;
+      if(w.dustT<=0){w.dustT=.14;dustP(surfPoint(w.d,2));}
+      if(lc<42/R){
+        var gain=logPrice();S.money+=gain;w.home.logs++;
+        floatText(surfPoint(w.home,58),'+$'+fmt(gain),'#ffd447');
+        SFX.coin();pulse('chM');w.state='rest';
+      }
+    }else if(w.state==='gohome'){
+      if(!w.home||S.houses.indexOf(w.home)<0){w.home=nearestOf(w,S.houses);if(!w.home){w.state='idle';continue;}}
+      faceTarget(w,w.home);
+      if(stepToward(w,w.home,eff*dt)<42/R)w.state='rest';
+      w.bob+=dt*12;
+    }else if(w.state==='rest'){
+      w.stam=Math.min(mSt,w.stam+regen*dt);
+      w.mood=Math.min(100,w.mood+1.6*dt);
+      if(w.stam>=mSt*.92)w.state='idle';
+    }else if(w.state==='gobar'){
+      if(!w.bar||S.bars.indexOf(w.bar)<0){w.bar=null;w.state='idle';continue;}
+      faceTarget(w,w.bar);
+      if(stepToward(w,w.bar,eff*dt)<42/R){w.state='drink';w.bar.cust++;if(S.money>=6)S.money-=6;}
+      w.bob+=dt*12;
+    }else if(w.state==='drink'){
+      w.mood=Math.min(100,w.mood+(3+(S.up.beer||0)*2)*dt);
+      w.stam=Math.min(mSt,w.stam+2.4*dt);
+      if(w.mood>=92){w.state='idle';if(w.bar){w.bar.cust=Math.max(0,w.bar.cust-1);w.bar=null;}}
+    }else w.state='idle';
+  }
+}
+function stepCows(dt){
+  var R=PR();
+  for(var i=0;i<S.cows.length;i++){
+    var c=S.cows[i];
+    c.a+=(Math.random()-.5)*dt*4;
+    var tan=nrm(sub(c.hd,mul(c.d,dot(c.hd,c.d))));
+    if(len(tan)<1e-4)tan=[1,0,0];
+    var side=nrm(cross(c.d,tan));
+    var mv=nrm(add(mul(tan,Math.cos(c.a)),mul(side,Math.sin(c.a))));
+    stepToward(c,{d:nrm(add(c.d,mul(mv,(c.spd*dt*34)/R)))},1);
+    var F0=new Frame([0,0,0],c.d,0,1);
+    c.spin=Math.atan2(dot(mv,F0.r),dot(mv,F0.f));
+    var away=ang(c.d,c.hd);
+    if(away>78/R)stepToward(c,{d:c.hd},(away-78/R)*.6+.001);
+  }
+}
+function stepFx(dt){
+  var i;
+  for(i=chips.length-1;i>=0;i--){var p=chips[i];p.life-=dt*1.05;
+    p.v=add(p.v,mul(nrm(p.p),-70*dt));p.p=add(p.p,mul(p.v,dt));p.r+=p.vr*dt;
+    if(p.life<=0)chips.splice(i,1);}
+  for(i=smoke.length-1;i>=0;i--){var s=smoke[i];s.life-=dt*.5;
+    s.p=add(s.p,mul(s.n,dt*17));s.p=add(s.p,mul(s.d,dt));s.s+=dt*5.5;
+    if(s.life<=0)smoke.splice(i,1);}
+  for(i=dust.length-1;i>=0;i--){var d=dust[i];d.life-=dt*1.7;
+    d.p=add(d.p,mul(d.n,dt*9));if(d.life<=0)dust.splice(i,1);}
+  for(i=floats.length-1;i>=0;i--){
+    var f=floats[i];f.life-=dt;
+    if(f.life<=0){if(f.el.parentNode)f.el.parentNode.removeChild(f.el);floats.splice(i,1);continue;}
+    var wp=add(f.p,mul(nrm(f.p),(1.4-f.life)*34));
+    if(behindPlanet(wp)){f.el.style.opacity='0';continue;}
+    var pr=project(wp);
+    if(!pr||dot(nrm(f.p),nrm(eyePos))<0){f.el.style.opacity='0';continue;}
+    f.el.style.transform='translate(-50%,-50%) translate('+pr.x.toFixed(1)+'px,'+pr.y.toFixed(1)+'px)';
+    f.el.style.opacity=String(clamp(f.life*1.5,0,1));
+  }
+}
+function nextPlanet(){
+  var fast=S.planetTime<75,bonus=Math.floor(biome(S.planet).cashB*(fast?1.5:1));
+  S.planet++;S.planetTime=0;
+  var nb=biome(S.planet);
+  S.money+=bonus;S.eco+=nb.ecoB;
+  S.buff={price:1,speed:1};S.buffT={price:0,speed:0};
+  S.workers.forEach(function(w){w.state='idle';w.target=null;w.home=null;w.bar=null;w.prog=0;w.wait=0;});
+  plantTrees();cam.td=nb.R*3;
+  flash();SFX.warp();
+  toast('🚀 '+nb.n+' #'+(S.planet+1)+' · +$'+fmt(bonus)+' +'+nb.ecoB+' эко'+(fast?' ⚡×1.5':''),'linear-gradient(135deg,#8fd94f,#35e0d0)');
+  pulse('chM');pulse('chE');
+}
+function doPrestige(){
+  if(S.eco<100){SFX.bad();return;}
+  var nm=presMult(S.eco);
+  if(!confirm('Престиж: множитель дохода ×'+nm.toFixed(3)+'.\nПланета, деньги и апгрейды сбросятся. Наследие останется.'))return;
+  var kl=S.legacy,ka=S.ach,kp=S.prestiges+1,kr=S.rushes,kw=S.totalWood,kd=S.detail;
+  S=JSON.parse(JSON.stringify(DEF));
+  S.legacy=kl;S.ach=ka;S.prestiges=kp;S.rushes=kr;S.totalWood=kw;S.pMult=nm;S.detail=kd;
+  addHouse(0,Math.PI/2);
+  S.workers.push(mkWorker(.11,Math.PI/2,'Иван'));S.used.push('Иван');
+  plantTrees();cam.tth=.72;cam.tph=1.0;cam.td=PR()*3;
+  flash();SFX.warp();toast('♻ Престиж! Множитель ×'+nm.toFixed(3),'linear-gradient(135deg,#a855f7,#ff4d9d)');
+  renderPanels(true);updateHUD();save();
+}
+function restartRun(){
+  if(!confirm('Начать заново? Весь прогресс будет стёрт.'))return;
+  try{localStorage.removeItem(KEY);}catch(e){}
+  var kd=S.detail;
+  S=JSON.parse(JSON.stringify(DEF));S.detail=kd;
+  addHouse(0,Math.PI/2);
+  S.workers.push(mkWorker(.11,Math.PI/2,'Иван'));S.used.push('Иван');
+  plantTrees();cam.tth=.72;cam.tph=1.0;cam.td=PR()*3;
+  rushT=0;rushCd=0;chips.length=0;smoke.length=0;dust.length=0;
+  renderPanels(true);updateHUD();save();
+  toast('↻ Новая игра. Бригада готова!','#3b9dff');SFX.ui();
 }
 
-function getWorkerName() {
-    for (const name of WORKER_NAMES) { if (!state.usedNames.includes(name)) { state.usedNames.push(name); return name; } }
-    const num = state.usedNames.length - WORKER_NAMES.length + 1; const name = `Работяга #${num}`; state.usedNames.push(name); return name;
+function setPlacing(k){
+  placing=(placing===k)?null:k;
+  cv.classList.toggle('place',!!placing);
+  document.getElementById('cancel').classList.toggle('on',!!placing);
+  if(placing){closePanel();toast('Тапни по планете, чтобы разместить','#3b9dff');}
+  SFX.ui();renderPanels(true);
+}
+function cancelPlace(){
+  placing=null;cv.classList.remove('place');
+  document.getElementById('cancel').classList.remove('on');renderPanels(true);
+}
+function tryPlace(sx,sy){
+  var hit=pickPlanet(sx,sy);
+  if(!hit){toast('Промах — тапни по планете','#ff3b5c');SFX.bad();return;}
+  var R=PR(),all=S.houses.concat(S.farms,S.bars);
+  for(var i=0;i<all.length;i++)if(ang(hit.d,all[i].d)<62/R){toast('Слишком близко к зданию','#ff3b5c');SFX.bad();return;}
+  if(placing==='house'){
+    var c=houseCost();if(S.money<c){toast('Не хватает денег','#ff3b5c');SFX.bad();return;}
+    S.money-=c;addHouse(hit.t,hit.p);toast('Дом построен','#8fd94f');
+  }else if(placing==='farm'){
+    var cf=farmCost();if(S.money<cf){toast('Не хватает денег','#ff3b5c');SFX.bad();return;}
+    S.money-=cf;addFarm(hit.t,hit.p);toast('Ферма открыта · +2 коровы','#8fd94f');
+  }else if(placing==='bar'){
+    var cb=barCost();if(S.money<cb){toast('Не хватает денег','#ff3b5c');SFX.bad();return;}
+    S.money-=cb;addBar(hit.t,hit.p);toast('Бар открыт','#ff4d9d');
+  }
+  cancelPlace();SFX.buy();openPanel();updateHUD();
+}
+function hire(){
+  var c=crewCost();
+  if(!S.houses.length){toast('Сначала нужен дом','#ff3b5c');SFX.bad();return;}
+  if(S.money<c){toast('Не хватает денег','#ff3b5c');SFX.bad();return;}
+  if(S.workers.length>=40){toast('Бригада укомплектована (40)','#ffb020');return;}
+  S.money-=c;
+  var h=S.houses[S.workers.length%S.houses.length];
+  var w=mkWorker(h.t+(Math.random()-.5)*.16,clamp(h.p+(Math.random()-.5)*.11,.05,Math.PI-.05),nextName());
+  S.workers.push(w);
+  for(var i=0;i<6;i++)dustP(surfPoint(w.d,2));
+  SFX.buy();toast(w.name+' в бригаде','#ffd447');
+  renderPanels(true);updateHUD();
+}
+function buyUp(k){
+  if((S.up[k]||0)>=UP[k].max)return;
+  var c=upCost(k);if(S.money<c){SFX.bad();return;}
+  S.money-=c;S.up[k]=(S.up[k]||0)+1;SFX.buy();renderPanels(true);updateHUD();
+}
+function buyLeg(k){
+  var c=legCost(k);if(S.money<c){SFX.bad();return;}
+  S.money-=c;S.legacy[k]=(S.legacy[k]||0)+1;SFX.buy();
+  toast(LEG[k].n+' → ур. '+S.legacy[k],'linear-gradient(135deg,#a855f7,#ff4d9d)');renderPanels(true);
+}
+function doRush(){
+  if(rushCd>0||rushT>0)return;
+  rushT=RD;rushCd=RC;S.rushes++;flash();SFX.rush();
+  toast('⚡ РЫВОК! Бригада бежит быстрее 8 секунд','linear-gradient(135deg,#ff6b2c,#ffd447)');
+  S.workers.forEach(function(w){for(var i=0;i<3;i++)dustP(surfPoint(w.d,2));});
+}
+function toggleDetail(){
+  S.detail=S.detail?0:1;
+  buildStars();dirtyStatic=true;renderPanels(true);save();
+  toast(S.detail?'Детализация: высокая':'Детализация: экономная (быстрее)','#3b9dff');
 }
 
-function createWorker() {
-    const home = state.houses[Math.floor(Math.random() * state.houses.length)] || { x: 0, y: 0 };
-    return { name: getWorkerName(), x: home.x, y: home.y, home: home, target: null, state: 'idle', chopProgress: 0, carryingLog: false, stamina: 100, happiness: 80, totalChopped: 0, barTarget: null };
+var cheatEl=document.getElementById('cheat'),cIn=document.getElementById('cIn');
+function openCheat(){cheatEl.classList.add('on');closePanel();cIn.value='';setTimeout(function(){cIn.focus();},130);}
+function closeCheat(){cheatEl.classList.remove('on');cIn.blur();}
+function applyCheat(){
+  var c=cIn.value.trim().toLowerCase();
+  if(c==='money'){S.money+=300000000;toast('+$300 000 000','#ffd447');pulse('chM');}
+  else if(c==='eco'){S.eco+=5000;toast('+5 000 эко','#35e0d0');pulse('chE');}
+  else if(c==='speed'){for(var k in UP)S.up[k]=UP[k].max;toast('Все апгрейды на максимум','#ffb020');}
+  else if(c==='crew'){
+    for(var i=0;i<10&&S.workers.length<40;i++){
+      var h=S.houses[0]||{t:0,p:Math.PI/2};
+      S.workers.push(mkWorker(h.t+(Math.random()-.5)*.26,clamp(h.p+(Math.random()-.5)*.17,.05,Math.PI-.05),nextName()));
+    }
+    toast('+10 лесорубов','#8fd94f');
+  }
+  else if(c==='trees'){S.workers.forEach(function(w){w.state='idle';w.target=null;w.wait=0;});plantTrees();toast('Лес восстановлен','#8fd94f');}
+  else if(c==='planet'){S.chopped=S.goal;toast('Перелёт…','#3b9dff');}
+  else if(c==='reset'){try{localStorage.removeItem(KEY);}catch(e){}location.reload();return;}
+  else{toast('Неизвестный код','#ff3b5c');SFX.bad();return;}
+  SFX.buy();closeCheat();renderPanels(true);updateHUD();
 }
+document.getElementById('cClose').onclick=closeCheat;
+document.getElementById('cGo').onclick=applyCheat;
+cIn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyCheat();}});
+cheatEl.addEventListener('pointerdown',function(e){if(e.target===cheatEl)closeCheat();});
 
-function normalizeState() {
-    if (!Array.isArray(state.houses)) state.houses = [];
-    if (!Array.isArray(state.treeFarms)) state.treeFarms = [];
-    if (!Array.isArray(state.bars)) state.bars = [];
-    if (!Array.isArray(state.trees)) state.trees = [];
-    if (!Array.isArray(state.workers)) state.workers = [];
-    if (!Array.isArray(state.achievements)) state.achievements = [];
-    if (!Array.isArray(state.usedNames)) state.usedNames = [];
-    if (!state.legacy || typeof state.legacy !== 'object') state.legacy = {};
-    for (const key in LEGACY_UPGRADES) { if (typeof state.legacy[key] !== 'number' || isNaN(state.legacy[key])) state.legacy[key] = 0; }
-    
-    if (typeof state.money !== 'number' || isNaN(state.money)) state.money = 250;
-    if (typeof state.ecoPoints !== 'number' || isNaN(state.ecoPoints)) state.ecoPoints = 0;
-    if (typeof state.totalWood !== 'number' || isNaN(state.totalWood)) state.totalWood = 0;
-    if (typeof state.prestigeMultiplier !== 'number' || isNaN(state.prestigeMultiplier)) state.prestigeMultiplier = 1;
-    if (typeof state.planet !== 'number') state.planet = 0;
-    if (typeof state.maxTrees !== 'number') state.maxTrees = 50;
-    if (typeof state.treesChoppedThisPlanet !== 'number') state.treesChoppedThisPlanet = 0;
-    if (typeof state.workerCount !== 'number') state.workerCount = state.workers.length;
-    if (typeof state.houseCount !== 'number') state.houseCount = state.houses.length;
-    if (typeof state.farmCount !== 'number') state.farmCount = state.treeFarms.length;
-    if (typeof state.barCount !== 'number') state.barCount = state.bars.length;
-    if (typeof state.prestigeCount !== 'number') state.prestigeCount = 0;
-    if (typeof state.recentChops !== 'number') state.recentChops = 0;
-    if (typeof state.recentChopsTimer !== 'number') state.recentChopsTimer = 0;
-    
-    if (!state.upgrades || typeof state.upgrades !== 'object') state.upgrades = {};
-    for (const key in UPGRADES) { if (typeof state.upgrades[key] !== 'number' || isNaN(state.upgrades[key])) state.upgrades[key] = 0; }
-    if (!state.eventBonus || typeof state.eventBonus !== 'object') state.eventBonus = { wood: 1, price: 1, speed: 1 };
-    if (typeof state.eventBonus.wood !== 'number') state.eventBonus.wood = 1;
-    if (typeof state.eventBonus.price !== 'number') state.eventBonus.price = 1;
-    if (typeof state.eventBonus.speed !== 'number') state.eventBonus.speed = 1;
-    
-    if (state.houses.length === 0) { state.houses.push({ x: 0, y: 0, logs: 0 }); state.houseCount = Math.max(state.houseCount, 1); }
-    if (state.workers.length === 0) { const w = createWorker(); w.name = 'Иван'; if (!state.usedNames.includes('Иван')) state.usedNames.push('Иван'); state.workers.push(w); state.workerCount = Math.max(state.workerCount, 1); }
-    
-    state.treeFarms.forEach(f => { if (!f.cows || f.cows.length === 0) { f.cows = []; for (let i = 0; i < 2; i++) f.cows.push({ x: f.x + (Math.random()-0.5)*60, y: f.y + (Math.random()-0.5)*60, angle: Math.random()*Math.PI*2, speed: 0.3+Math.random()*0.3 }); } });
-    
-    const maxStam = getMaxStamina();
-    state.workers.forEach(w => {
-        if (typeof w.stamina !== 'number' || isNaN(w.stamina)) w.stamina = 50;
-        if (typeof w.happiness !== 'number' || isNaN(w.happiness)) w.happiness = 80;
-        if (typeof w.totalChopped !== 'number') w.totalChopped = 0;
-        if (!w.name) w.name = getWorkerName();
-        if (!w.home || !state.houses.includes(w.home)) w.home = state.houses[0];
-        // ИСПРАВЛЕНИЕ БАГА: ограничиваем стамину и счастье
-        w.stamina = Math.max(0, Math.min(maxStam, w.stamina));
-        w.happiness = Math.max(0, Math.min(100, w.happiness));
+function save(){
+  S.saved=Date.now();
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      money:S.money,eco:S.eco,planet:S.planet,totalWood:S.totalWood,chopped:S.chopped,goal:S.goal,
+      up:S.up,legacy:S.legacy,ach:S.ach,prestiges:S.prestiges,pMult:S.pMult,rushes:S.rushes,used:S.used,
+      planetTime:S.planetTime,saved:S.saved,detail:S.detail,
+      houses:S.houses.map(function(h){return {t:h.t,p:h.p,logs:h.logs,spin:h.spin};}),
+      farms:S.farms.map(function(f){return {t:f.t,p:f.p,spin:f.spin};}),
+      bars:S.bars.map(function(b){return {t:b.t,p:b.p,cust:b.cust,spin:b.spin};}),
+      rocks:S.rocks.map(function(r){return {t:Math.atan2(r.d[2],r.d[0]),p:Math.acos(clamp(r.d[1],-1,1)),s:r.s,spin:r.spin};}),
+      cows:S.cows.map(function(c){return {t:c.t,p:c.p,a:c.a,spd:c.spd,ht:Math.atan2(c.hd[2],c.hd[0]),hp:Math.acos(clamp(c.hd[1],-1,1))};}),
+      workers:S.workers.map(function(w){return {t:w.t,p:w.p,name:w.name,stam:w.stam,mood:w.mood,cut:w.cut,spin:w.spin};}),
+      trees:S.trees.map(function(t){return {t:t.t,p:t.p,alive:t.alive,s:t.s,sw:t.sw,v:t.v,spin:t.spin};})
+    }));
+  }catch(e){}
+}
+function load(){
+  var raw=null;try{raw=localStorage.getItem(KEY);}catch(e){}
+  if(!raw)return false;
+  try{
+    var d=JSON.parse(raw);
+    S=JSON.parse(JSON.stringify(DEF));
+    S.money=num(d.money,250);S.eco=num(d.eco,0);S.planet=Math.max(0,num(d.planet,0)|0);
+    S.totalWood=num(d.totalWood,0);S.chopped=num(d.chopped,0);S.goal=num(d.goal,0);
+    S.prestiges=num(d.prestiges,0);S.pMult=num(d.pMult,1);S.rushes=num(d.rushes,0);
+    S.planetTime=num(d.planetTime,0);S.saved=num(d.saved,Date.now());
+    S.detail=d.detail===0?0:1;
+    var k;
+    for(k in UP)S.up[k]=clamp(num(d.up&&d.up[k],0)|0,0,UP[k].max);
+    for(k in LEG)S.legacy[k]=Math.max(0,num(d.legacy&&d.legacy[k],0)|0);
+    S.ach=Array.isArray(d.ach)?d.ach.slice():[];
+    S.used=Array.isArray(d.used)?d.used.slice():[];
+    (d.houses||[]).forEach(function(o){var h=addHouse(num(o.t,0),num(o.p,Math.PI/2));h.logs=num(o.logs,0);h.spin=num(o.spin,0);});
+    (d.farms||[]).forEach(function(o){var f={t:0,p:0,d:dirOf(num(o.t,0),num(o.p,1)),spin:num(o.spin,0)};syncTP(f);S.farms.push(f);});
+    (d.bars||[]).forEach(function(o){var b=addBar(num(o.t,0),num(o.p,1));b.cust=num(o.cust,0);b.spin=num(o.spin,0);});
+    (d.rocks||[]).forEach(function(o){S.rocks.push({d:dirOf(num(o.t,0),num(o.p,1)),s:num(o.s,1),spin:num(o.spin,0)});});
+    (d.cows||[]).forEach(function(o){
+      var c={t:0,p:0,d:dirOf(num(o.t,0),num(o.p,1)),a:num(o.a,0),spd:num(o.spd,.06),hd:dirOf(num(o.ht,0),num(o.hp,1)),spin:0};
+      syncTP(c);S.cows.push(c);
     });
-    
-    if (state.farmCount !== state.treeFarms.length) state.farmCount = state.treeFarms.length;
-    if (state.barCount !== state.bars.length) state.barCount = state.bars.length;
-}
-
-function generateTrees() { state.trees = []; const biome = BIOMES[state.planet]; const worldSize = 2000 + state.planet * 500; for (let i = 0; i < state.maxTrees; i++) { let x, y, attempts = 0, ok; do { x = Math.random() * worldSize - worldSize / 2; y = Math.random() * worldSize - worldSize / 2; ok = Math.hypot(x, y) < worldSize / 2 - 50; attempts++; } while (!ok && attempts < 30); state.trees.push({ x, y, health: 100, maxHealth: 100, emoji: biome.treeEmoji }); } }
-
-let placingHouse = false, placingFarm = false, placingBar = false;
-
-function toggleHouseMode() { if (state.money < getHouseCost()) { showEvent('Недостаточно денег!'); return; } placingHouse = !placingHouse; placingFarm = placingBar = false; canvas.classList.toggle('placing', placingHouse); updateUI(); }
-function toggleFarmMode() { if (state.money < getFarmCost()) { showEvent('Недостаточно денег!'); return; } placingFarm = !placingFarm; placingHouse = placingBar = false; canvas.classList.toggle('placing', placingFarm); updateUI(); }
-function toggleBarMode() { if (state.money < getBarCost()) { showEvent('Недостаточно денег!'); return; } placingBar = !placingBar; placingHouse = placingFarm = false; canvas.classList.toggle('placing', placingBar); updateUI(); }
-function cancelPlacement() { placingHouse = placingFarm = placingBar = false; canvas.classList.remove('placing'); document.getElementById('cancel-btn').classList.remove('visible'); updateUI(); }
-
-function hireWorker() { const cost = getWorkerCost(); if (state.money >= cost && state.houses.length > 0) { state.money -= cost; state.workerCount++; state.workers.push(createWorker()); updateUI(); } else if (state.houses.length === 0) showEvent('Сначала дом!'); }
-function fireWorker(index) { const w = state.workers[index]; if (!w) return; const refund = Math.floor(getWorkerCost() * 0.5); state.money += refund; state.workers.splice(index, 1); const nameIdx = state.usedNames.indexOf(w.name); if (nameIdx > -1) state.usedNames.splice(nameIdx, 1); showEvent(`👋 ${w.name} уволен. +$${refund}`, '#f44336'); updateUI(); }
-function buyUpgrade(key) { const u = UPGRADES[key]; if ((state.upgrades[key] || 0) >= u.maxLevel) return; const cost = getUpgradeCost(key); if (state.money >= cost) { state.money -= cost; state.upgrades[key] = (state.upgrades[key] || 0) + 1; updateUI(); } }
-function buyLegacy(key) { const cost = getLegacyCost(key); if (state.money >= cost) { state.money -= cost; state.legacy[key] = (state.legacy[key] || 0) + 1; showEvent(`🌟 ${LEGACY_UPGRADES[key].name} ур.${state.legacy[key]}!`, '#ce93d8'); updateUI(); } }
-
-let floatingTexts = [];
-function addFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 60 }); }
-function showEvent(text, color = '#ff9800') { const bar = document.getElementById('event-bar'); bar.textContent = text; bar.style.background = color; bar.style.display = 'block'; clearTimeout(bar._timeout); bar._timeout = setTimeout(() => bar.style.display = 'none', 4000); }
-
-function update(dt) {
-    const dtSec = dt / 1000;
-    const chopTime = getChopTime();
-    const walkSpeed = getWalkSpeed();
-    const logPrice = getLogPrice();
-    const staminaRegen = getStaminaRegen();
-    const happinessBoost = getHappinessBoost();
-    const speedBonus = state.eventBonus.speed || 1;
-    const legacySpeedBonus = 1 + (getLegacyEffect('ancestorWisdom') || 0) / 100;
-    const legacyHappinessBonus = getLegacyEffect('cosmicMotivation') || 0;
-    const maxStam = getMaxStamina();
-    
-    state.recentChopsTimer += dtSec;
-    if (state.recentChopsTimer >= 60) { state.recentChops = 0; state.recentChopsTimer = 0; }
-    
-    if (state.treeFarms.length > 0) state.ecoPoints += getFarmEcoPerSec() * state.treeFarms.length * dtSec;
-    
-    state.treeFarms.forEach(f => { if (f.cows) f.cows.forEach(cow => { cow.angle += (Math.random() - 0.5) * 0.1; cow.x += Math.cos(cow.angle) * cow.speed; cow.y += Math.sin(cow.angle) * cow.speed; const dist = Math.hypot(cow.x - f.x, cow.y - f.y); if (dist > 80) { const a = Math.atan2(f.y - cow.y, f.x - cow.x); cow.x += Math.cos(a) * cow.speed * 2; cow.y += Math.sin(a) * cow.speed * 2; } }); });
-    
-    state.workers.forEach(w => {
-        w.happiness = Math.max(0, Math.min(100, w.happiness - 0.05 * dtSec * 60 + legacyHappinessBonus * dtSec));
-        if (typeof w.stamina !== 'number' || isNaN(w.stamina)) w.stamina = 50;
-        if (typeof w.happiness !== 'number' || isNaN(w.happiness)) w.happiness = 50;
-        // Ограничение стамины максимумом
-        w.stamina = Math.max(0, Math.min(maxStam, w.stamina));
-        
-        let speedMult = 1;
-        if (w.stamina < maxStam * 0.2) speedMult *= 0.7;
-        if (w.happiness < 30) speedMult *= 0.7;
-        speedMult *= speedBonus * legacySpeedBonus;
-        const effectiveSpeed = walkSpeed * speedMult;
-        
-        switch (w.state) {
-            case 'idle':
-                if (w.stamina < maxStam * 0.15) { w.state = 'going_home_to_rest'; break; }
-                if (w.happiness < 25 && state.bars.length > 0 && Math.random() < 0.3) { w.barTarget = state.bars[Math.floor(Math.random() * state.bars.length)]; w.state = 'going_to_bar'; break; }
-                if (state.trees.length > 0) { let nearest = null, minDist = Infinity; state.trees.forEach(t => { const d = Math.hypot(w.x - t.x, w.y - t.y); if (d < minDist) { minDist = d; nearest = t; } }); w.target = nearest; w.state = 'moving_to_tree'; }
-                break;
-            case 'moving_to_tree':
-                if (!w.target || !state.trees.includes(w.target)) { w.state = 'idle'; break; }
-                moveTowards(w, w.target.x, w.target.y, effectiveSpeed);
-                w.stamina = Math.max(0, w.stamina - 0.05 * dtSec * 60);
-                if (Math.hypot(w.x - w.target.x, w.y - w.target.y) < 20) { w.state = 'chopping'; w.chopProgress = 0; }
-                break;
-            case 'chopping':
-                if (!w.target || !state.trees.includes(w.target)) { w.state = 'idle'; break; }
-                w.chopProgress += dt * speedMult;
-                w.x = w.target.x + (Math.random() - 0.5) * 4; w.y = w.target.y + 15 + (Math.random() - 0.5) * 4;
-                w.stamina = Math.max(0, w.stamina - 0.3 * dtSec * 60);
-                if (w.chopProgress >= chopTime) { const idx = state.trees.indexOf(w.target); if (idx > -1) state.trees.splice(idx, 1); state.treesChoppedThisPlanet++; state.totalWood++; w.totalChopped++; state.recentChops++; w.carryingLog = true; w.state = 'moving_to_house'; }
-                break;
-            case 'moving_to_house':
-                let nearestHouse = null, minDist = Infinity;
-                state.houses.forEach(h => { const d = Math.hypot(w.x - h.x, w.y - h.y); if (d < minDist) { minDist = d; nearestHouse = h; } });
-                if (nearestHouse) { moveTowards(w, nearestHouse.x, nearestHouse.y, effectiveSpeed * 1.2); w.stamina = Math.max(0, w.stamina - 0.03 * dtSec * 60); if (Math.hypot(w.x - nearestHouse.x, w.y - nearestHouse.y) < 20) { const speedBonusMoney = w.stamina > maxStam * 0.7 ? 1.2 : 1; const earned = logPrice * state.prestigeMultiplier * state.eventBonus.wood * speedBonusMoney; state.money += earned; nearestHouse.logs++; w.carryingLog = false; addFloatingText(nearestHouse.x, nearestHouse.y - 20, '+$' + formatNum(earned), '#90EE90'); w.state = 'idle'; } } else w.state = 'idle';
-                break;
-            case 'going_home_to_rest':
-            case 'resting':
-                const home = w.home && state.houses.includes(w.home) ? w.home : state.houses[0];
-                if (!home) { w.state = 'idle'; break; }
-                w.home = home;
-                if (w.state === 'going_home_to_rest') { moveTowards(w, home.x, home.y, effectiveSpeed); if (Math.hypot(w.x - home.x, w.y - home.y) < 20) w.state = 'resting'; }
-                else { w.stamina = Math.min(maxStam, w.stamina + staminaRegen * dtSec); w.happiness = Math.min(100, w.happiness + 1 * dtSec); if (w.stamina >= maxStam * 0.9) w.state = 'idle'; }
-                break;
-            case 'going_to_bar':
-                if (!w.barTarget || !state.bars.includes(w.barTarget)) { w.state = 'idle'; break; }
-                moveTowards(w, w.barTarget.x, w.barTarget.y, effectiveSpeed);
-                if (Math.hypot(w.x - w.barTarget.x, w.y - w.barTarget.y) < 20) { w.state = 'drinking'; w.barTarget.customers = (w.barTarget.customers || 0) + 1; if (state.money >= 5) state.money -= 5; }
-                break;
-            case 'drinking':
-                w.happiness = Math.min(100, w.happiness + happinessBoost * dtSec);
-                w.stamina = Math.min(maxStam, w.stamina + 2 * dtSec);
-                if (w.happiness >= 90) { w.state = 'idle'; if (w.barTarget) w.barTarget.customers = Math.max(0, (w.barTarget.customers || 0) - 1); }
-                break;
-        }
+    (d.workers||[]).forEach(function(o){
+      var w=mkWorker(num(o.t,0),num(o.p,1),o.name||nextName());
+      w.stam=num(o.stam,maxStam());w.mood=num(o.mood,80);w.cut=num(o.cut,0);w.spin=num(o.spin,0);
+      S.workers.push(w);
     });
-    
-    if (state.treesChoppedThisPlanet >= state.maxTrees && state.planet < BIOMES.length - 1) { state.planet++; state.maxTrees = state.planet === 0 ? 50 : 1000 + (state.planet - 1) * 1000; state.treesChoppedThisPlanet = 0; const planetBonus = 20 + state.planet * 10; const moneyBonus = 500 * state.planet; state.ecoPoints += planetBonus; state.money += moneyBonus; addFloatingText(0, 0, '+' + planetBonus + ' 🌾 +$' + formatNum(moneyBonus), '#90EE90'); generateTrees(); showEvent('🚀 ' + BIOMES[state.planet].name + '! +' + planetBonus + ' эко +$' + formatNum(moneyBonus), '#4CAF50'); }
-    
-    if (Math.random() < 0.0003 * dtSec * 60) { const event = EVENTS[Math.floor(Math.random() * EVENTS.length)]; event.effect(state); showEvent(event.name + ' — ' + event.desc, event.color); }
-    
-    for (const ach of ACHIEVEMENTS) { if (!state.achievements.includes(ach.id) && ach.check(state)) { state.achievements.push(ach.id); showEvent('🏆 ' + ach.name, '#ffd700'); } }
-    
-    floatingTexts.forEach(ft => { ft.y -= 1; ft.life--; });
-    floatingTexts = floatingTexts.filter(ft => ft.life > 0);
-    state.lastTick = performance.now();
-}
-
-function moveTowards(obj, tx, ty, speed) { const dx = tx - obj.x, dy = ty - obj.y, dist = Math.hypot(dx, dy); if (dist > 0) { obj.x += (dx / dist) * speed; obj.y += (dy / dist) * speed; } }
-
-function draw() {
-    const biome = BIOMES[state.planet];
-    const worldSize = 2000 + state.planet * 500;
-    const baseTreeSize = 28;
-    const treeSize = Math.max(8, baseTreeSize / Math.sqrt(state.maxTrees / 50));
-    const houseSize = treeSize * 1.3, workerSize = treeSize * 0.9, farmSize = treeSize * 1.4, cowSize = treeSize * 0.7, barSize = treeSize * 1.3;
-    
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.scale(zoom, zoom);
-    ctx.translate(-cameraX, -cameraY);
-    
-    const grad = ctx.createRadialGradient(0, 0, 50, 0, 0, worldSize / 2);
-    grad.addColorStop(0, biome.bgColor); grad.addColorStop(1, '#1a3a1a');
-    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, worldSize / 2, 0, Math.PI * 2); ctx.fill();
-    
-    ctx.font = `${treeSize}px Arial`; ctx.textAlign = 'center';
-    state.trees.forEach(t => ctx.fillText(t.emoji, t.x, t.y));
-    ctx.font = `${farmSize}px Arial`; state.treeFarms.forEach(f => ctx.fillText('🏚️', f.x, f.y));
-    ctx.font = `${cowSize}px Arial`; state.treeFarms.forEach(f => { if (f.cows) f.cows.forEach(cow => ctx.fillText('🐄', cow.x, cow.y)); });
-    ctx.font = `${barSize}px Arial`;
-    state.bars.forEach(b => { ctx.fillText('🍺', b.x, b.y); if (b.customers > 0) { ctx.font = `bold ${Math.max(10, treeSize * 0.5)}px Arial`; ctx.fillStyle = 'white'; ctx.fillText('👥' + b.customers, b.x, b.y + barSize * 0.7); ctx.font = `${barSize}px Arial`; } });
-    ctx.font = `${houseSize}px Arial`;
-    state.houses.forEach(h => { ctx.fillText('🏠', h.x, h.y); if (h.logs > 0) { ctx.font = `bold ${Math.max(10, treeSize * 0.5)}px Arial`; ctx.fillStyle = 'white'; ctx.fillText('🪵' + h.logs, h.x, h.y + houseSize * 0.7); ctx.font = `${houseSize}px Arial`; } });
-    
-    ctx.font = `${workerSize}px Arial`;
-    state.workers.forEach(w => {
-        let indicatorColor = '#4CAF50';
-        if (w.state === 'resting' || w.state === 'going_home_to_rest') indicatorColor = '#2196F3';
-        else if (w.state === 'drinking' || w.state === 'going_to_bar') indicatorColor = '#ff9800';
-        else if (w.stamina < getMaxStamina() * 0.2 || w.happiness < 30) indicatorColor = '#f44336';
-        ctx.fillStyle = indicatorColor; ctx.beginPath(); ctx.arc(w.x, w.y + workerSize * 0.3, workerSize * 0.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillText('👷', w.x, w.y);
-        if (w.carryingLog) { ctx.font = `${Math.max(8, workerSize * 0.6)}px Arial`; ctx.fillText('🪵', w.x, w.y - workerSize * 0.5); ctx.font = `${workerSize}px Arial`; }
-        if (w.state === 'chopping' && w.target) { const progress = Math.min(1, w.chopProgress / getChopTime()); ctx.fillStyle = 'red'; ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30, 4); ctx.fillStyle = 'lime'; ctx.fillRect(w.x - 15, w.y - workerSize - 5, 30 * progress, 4); }
+    (d.trees||[]).forEach(function(o){
+      var t={t:0,p:0,d:dirOf(num(o.t,0),num(o.p,1)),alive:o.alive!==false,res:null,
+        s:num(o.s,1),sw:num(o.sw,0),v:num(o.v,0)|0,spin:num(o.spin,0),vs:0,vc:0};
+      syncTP(t);S.trees.push(t);
     });
-    
-    ctx.restore();
-    ctx.font = 'bold 16px Arial';
-    floatingTexts.forEach(ft => { ctx.globalAlpha = ft.life / 60; ctx.fillStyle = ft.color; ctx.fillText(ft.text, (ft.x - cameraX) * zoom + canvas.width / 2, (ft.y - cameraY) * zoom + canvas.height / 2); });
-    ctx.globalAlpha = 1;
+    return true;
+  }catch(e){S=JSON.parse(JSON.stringify(DEF));return false;}
+}
+function sanitize(){
+  S.money=Math.max(0,num(S.money,250));S.eco=Math.max(0,num(S.eco,0));
+  freeTrees=0;
+  S.trees.forEach(function(t){t.res=null;t.vs=0;t.vc=0;if(t.alive)freeTrees++;});
+  S.workers.forEach(function(w){
+    w.state='idle';w.target=null;w.home=null;w.bar=null;w.prog=0;w.wait=0;w.hit=false;
+    w.stam=clamp(num(w.stam,maxStam()),0,maxStam());w.mood=clamp(num(w.mood,80),0,100);
+    w.spin=num(w.spin,0);w.bob=num(w.bob,0);
+    if(!w.d)w.d=dirOf(w.t,w.p);
+  });
+  if(!S.houses.length)addHouse(0,Math.PI/2);
+  if(!S.workers.length){S.workers.push(mkWorker(.11,Math.PI/2,'Иван'));if(S.used.indexOf('Иван')<0)S.used.push('Иван');}
+  if(!S.trees.length||S.goal<=0)plantTrees();
+  if(!S.rocks.length){
+    S.rocks=[];
+    for(var r=0;r<22;r++)S.rocks.push({d:dirOf(Math.random()*6.283,Math.acos(2*Math.random()-1)),s:.6+Math.random()*1.4,spin:Math.random()*6.283});
+  }
+  S.goal=S.trees.length;S.chopped=clamp(S.chopped,0,S.goal);
+  cam.td=PR()*3;cam.d=cam.td;dirtyStatic=true;
+}
+function offline(){
+  var secs=Math.min(8*3600,Math.max(0,(Date.now()-num(S.saved,Date.now()))/1000));
+  if(secs<25||!S.workers.length)return;
+  var cyc=chopMs()/1000+7;
+  var cash=Math.floor(logPrice()*S.workers.length/cyc*secs*.4),eco=ecoRate()*secs*.5;
+  if(cash>0)S.money+=cash;
+  if(eco>0)S.eco+=eco;
+  if(cash>0||eco>1)setTimeout(function(){toast('Пока тебя не было: +$'+fmt(cash)+(eco>1?' +'+eco.toFixed(0)+' эко':''),'linear-gradient(135deg,#3b9dff,#35e0d0)');},900);
 }
 
-function getStatusText(w) { const states = { 'idle': '💤 Ищет работу', 'moving_to_tree': '🚶 Идёт к дереву', 'chopping': '🪓 Рубит', 'moving_to_house': '🏠 Несёт бревно', 'going_home_to_rest': '😴 Идёт отдыхать', 'resting': '🛌 Отдыхает', 'going_to_bar': '🍺 Идёт в бар', 'drinking': '🍻 Пьёт' }; return states[w.state] || '❓'; }
+function fmt(n){
+  n=Math.floor(num(n,0));
+  if(n<1000)return ''+n;
+  if(n<1e6)return (n/1e3).toFixed(n<1e4?2:1)+'K';
+  if(n<1e9)return (n/1e6).toFixed(n<1e7?2:1)+'M';
+  if(n<1e12)return (n/1e9).toFixed(2)+'B';
+  return (n/1e12).toFixed(2)+'T';
+}
+var sig={};
+function gate(id,s,fn){if(sig[id]===s)return;sig[id]=s;document.getElementById(id).innerHTML=fn();}
+function renderPanels(force){
+  if(force)sig={};
+  var hc=houseCost(),wc=crewCost(),fc=farmCost(),bc=barCost();
+  gate('p-build',[S.houses.length,S.workers.length,S.farms.length,S.bars.length,hc,wc,fc,bc,S.money>=hc,S.money>=wc,S.money>=fc,S.money>=bc,placing].join('|'),function(){
+    return '<div class="card h"><div class="chead"><span class="cname">'+SVGI.house+'Дом</span><span class="ccount">×'+S.houses.length+'</span></div>'+
+      '<div class="cdesc">Сруб из брёвен, двускатная крыша, дымоход. Бревно сдаётся здесь — деньги <b>только у дома</b>.</div>'+
+      '<button class="btn '+(placing==='house'?'place':'buy')+'" data-a="house" '+((S.money<hc&&placing!=='house')?'disabled':'')+'>'+(placing==='house'?'ВЫБЕРИ МЕСТО НА ПЛАНЕТЕ':'КУПИТЬ — $'+fmt(hc))+'</button></div>'+
+      '<div class="card w"><div class="chead"><span class="cname">'+SVGI.worker+'Лесоруб</span><span class="ccount">×'+S.workers.length+'/40</span></div>'+
+      '<div class="cdesc">Шарнирная 3D-модель: бежит, замахивается топором, несёт бревно на плече.</div>'+
+      '<button class="btn hire" data-a="hire" '+((S.money<wc||!S.houses.length||S.workers.length>=40)?'disabled':'')+'>'+(!S.houses.length?'НУЖЕН ДОМ':'НАНЯТЬ — $'+fmt(wc))+'</button></div>'+
+      '<div class="card f"><div class="chead"><span class="cname">'+SVGI.farm+'Ферма</span><span class="ccount">×'+S.farms.length+'</span></div>'+
+      '<div class="cdesc">Амбар, силос, загон и сено. Даёт <b>'+(0.10+(S.up.farm||0)*0.06).toFixed(2)+' эко/с</b> и двух коров.</div>'+
+      '<button class="btn '+(placing==='farm'?'place':'buy')+'" data-a="farm" '+((S.money<fc&&placing!=='farm')?'disabled':'')+'>'+(placing==='farm'?'ВЫБЕРИ МЕСТО НА ПЛАНЕТЕ':'КУПИТЬ — $'+fmt(fc))+'</button></div>'+
+      '<div class="card b"><div class="chead"><span class="cname">'+SVGI.bar+'Бар</span><span class="ccount">×'+S.bars.length+'</span></div>'+
+      '<div class="cdesc">Светящаяся вывеска с кружкой, бочка у входа. Настроение <b>+'+(3+(S.up.beer||0)*2)+'/с</b>.</div>'+
+      '<button class="btn '+(placing==='bar'?'place':'buy')+'" data-a="bar" '+((S.money<bc&&placing!=='bar')?'disabled':'')+'>'+(placing==='bar'?'ВЫБЕРИ МЕСТО НА ПЛАНЕТЕ':'КУПИТЬ — $'+fmt(bc))+'</button></div>'+
+      '<div class="hintline">Тяни — вращать планету · колесо / щипок — зум · тап — построить</div>';
+  });
+  var mSt=maxStam();
+  gate('p-crew',S.workers.map(function(w){return w.name+w.state+(w.stam/4|0)+(w.mood/4|0)+w.cut;}).join('|')||'e',function(){
+    if(!S.workers.length)return '<div class="hintline" style="padding:26px 0">Бригада пуста. Найми лесоруба во вкладке «Здания».</div>';
+    var L={idle:'ищет дерево',run:'бежит к дереву',chop:'рубит топором',carry:'несёт бревно',gohome:'идёт домой',rest:'отдыхает дома',gobar:'идёт в бар',drink:'в баре'};
+    return S.workers.map(function(w,i){
+      var sp=Math.round(w.stam/mSt*100),mp=Math.round(w.mood);
+      var sc=sp>60?'linear-gradient(90deg,#2f7d3a,#8fd94f)':sp>30?'linear-gradient(90deg,#ffb020,#ffd447)':'linear-gradient(90deg,#ff3b5c,#ff6b2c)';
+      var mc=mp>60?'linear-gradient(90deg,#35e0d0,#8fd94f)':mp>30?'linear-gradient(90deg,#ffb020,#ffd447)':'linear-gradient(90deg,#ff3b5c,#ff4d9d)';
+      return '<div class="wcard" data-follow="'+i+'"><div class="wtop"><span class="wname">'+SVGI.worker+w.name+'</span><span class="wstat">'+(L[w.state]||'…')+'</span></div>'+
+        '<div class="srow"><div class="slab"><span>Стамина</span><span>'+Math.round(w.stam)+'/'+Math.round(mSt)+'</span></div><div class="sbar"><i style="width:'+sp+'%;background:'+sc+'"></i></div></div>'+
+        '<div class="srow"><div class="slab"><span>Настроение</span><span>'+mp+'%</span></div><div class="sbar"><i style="width:'+mp+'%;background:'+mc+'"></i></div></div>'+
+        '<div class="wfoot"><span>Срублено: <b>'+w.cut+'</b></span><span>'+(w.state==='chop'?'рубка '+Math.min(100,Math.round(w.prog/chopMs()*100))+'%':'тап — камера к нему')+'</span></div></div>';
+    }).join('');
+  });
+  gate('p-up',Object.keys(UP).map(function(k){return (S.up[k]||0)+':'+(S.money>=upCost(k)?1:0);}).join('|'),function(){
+    return Object.keys(UP).map(function(k){
+      var l=S.up[k]||0,mx=l>=UP[k].max,c=upCost(k);
+      return '<div class="urow"><div class="uinfo"><div class="uname">'+UPI[k]+' '+UP[k].n+'</div><div class="udesc">'+UP[k].d+'</div>'+
+        '<div class="ulvl">Ур. '+l+'/'+UP[k].max+'</div><div class="ubar"><i style="width:'+(l/UP[k].max*100)+'%"></i></div></div>'+
+        '<button class="ubtn '+(mx?'max':'')+'" data-u="'+k+'" '+((mx||S.money<c)?'disabled':'')+'>'+(mx?'МАКС':'$'+fmt(c))+'</button></div>';
+    }).join('');
+  });
+  var pm=presMult(S.eco);
+  gate('p-pres',[Math.round(S.eco),S.prestiges,S.pMult.toFixed(3),S.eco>=100,S.totalWood|0,S.planet,S.rushes,S.detail,
+    Object.keys(LEG).map(function(k){return (S.legacy[k]||0)+':'+(S.money>=legCost(k)?1:0);}).join(',')].join('|'),function(){
+    var h='<div class="card" style="--ac:var(--violet)"><div class="cname" style="color:var(--gold);margin-bottom:7px">Эко-престиж</div>'+
+      '<div class="stat-l"><span>Текущий множитель</span><b>×'+S.pMult.toFixed(3)+'</b></div>'+
+      '<div class="stat-l"><span>Эко в запасе</span><b>'+S.eco.toFixed(1)+'</b></div>'+
+      '<div class="stat-l"><span>После престижа</span><b style="color:var(--magenta)">×'+pm.toFixed(3)+'</b></div>'+
+      '<div class="stat-l"><span>Престижей</span><b>'+S.prestiges+'</b></div>'+
+      '<button class="btn pres" data-a="pres" '+(S.eco<100?'disabled':'')+'>'+(S.eco<100?'НУЖНО 100 ЭКО':'ПРЕСТИЖ')+'</button>'+
+      '<div class="hintline">Сбрасывает планету и апгрейды. Множитель и наследие — навсегда.</div></div>';
+    if(S.prestiges>=1){
+      h+='<div class="sect">Наследие · бесконечное</div>';
+      h+=Object.keys(LEG).map(function(k){
+        var l=S.legacy[k]||0,c=legCost(k);
+        return '<div class="urow"><div class="uinfo"><div class="uname">'+LEG[k].n+'</div><div class="udesc">'+LEG[k].d+'</div>'+
+          '<div class="ulvl">Ур. '+l+' · эффект +'+legEff(k).toFixed(2)+'</div></div>'+
+          '<button class="ubtn" data-l="'+k+'" '+(S.money<c?'disabled':'')+'>$'+fmt(c)+'</button></div>';
+      }).join('');
+    }else h+='<div class="hintline" style="padding:12px 0">Наследие откроется после первого престижа</div>';
+    h+='<div class="sect">Система</div><div class="card" style="--ac:var(--info)">'+
+      '<div class="stat-l"><span>Всего срублено</span><b>'+fmt(S.totalWood)+'</b></div>'+
+      '<div class="stat-l"><span>Планета</span><b>#'+(S.planet+1)+'</b></div>'+
+      '<div class="stat-l"><span>Рывков</span><b>'+S.rushes+'</b></div>'+
+      '<div class="stat-l"><span>Детализация</span><b>'+(S.detail?'Высокая':'Экономная')+'</b></div>'+
+      '<button class="btn ghost" data-a="detail">'+(S.detail?'ВКЛЮЧИТЬ ЭКОМНУЮ (БЫСТРЕЕ)':'ВКЛЮЧИТЬ ВЫСОКУЮ')+'</button>'+
+      '<button class="btn save" data-a="save">СОХРАНИТЬ</button>'+
+      '<button class="btn cheat" data-a="cheat">СЕКРЕТНЫЙ КОД</button>'+
+      '<button class="btn wipe" data-a="wipe">СБРОСИТЬ ВСЁ</button>'+
+      '<div class="hintline">Автосохранение каждые 20 секунд</div></div>';
+    return h;
+  });
+  gate('p-ach',S.ach.join(','),function(){
+    return ACH.map(function(a){
+      var got=S.ach.indexOf(a.id)>=0;
+      return '<div class="arow '+(got?'got':'')+'"><div class="aic">'+a.i+'</div><div class="ainf"><div class="aname">'+a.n+'</div><div class="adesc">'+a.d+'</div></div><div class="achk">'+(got?'✓':'🔒')+'</div></div>';
+    }).join('')+'<div class="hintline">Открыто '+S.ach.length+' из '+ACH.length+'</div>';
+  });
+  var tab=document.querySelector('.tab[data-t="ach"]'),badge=tab.querySelector('.badge');
+  if(S.ach.length){
+    if(!badge){badge=document.createElement('span');badge.className='badge';tab.appendChild(badge);}
+    badge.textContent=S.ach.length;
+  }
+}
+document.getElementById('pcontent').addEventListener('click',function(e){
+  var fw=e.target.closest('[data-follow]');
+  if(fw){
+    var w=S.workers[+fw.dataset.follow];
+    if(w){cam.tth=w.t;cam.tph=clamp(w.p,.22,Math.PI-.22);cam.td=Math.min(cam.td,PR()*2.05);closePanel();SFX.ui();}
+    return;
+  }
+  var t=e.target.closest('[data-a],[data-u],[data-l]');
+  if(!t)return;
+  audio();
+  if(t.dataset.u){buyUp(t.dataset.u);return;}
+  if(t.dataset.l){buyLeg(t.dataset.l);return;}
+  var a=t.dataset.a;
+  if(a==='house')setPlacing('house');
+  else if(a==='farm')setPlacing('farm');
+  else if(a==='bar')setPlacing('bar');
+  else if(a==='hire')hire();
+  else if(a==='pres')doPrestige();
+  else if(a==='detail')toggleDetail();
+  else if(a==='save'){save();toast('Игра сохранена','#3b9dff');SFX.ui();}
+  else if(a==='cheat')openCheat();
+  else if(a==='wipe')restartRun();
+});
+var panelEl=document.getElementById('panel');
+function openPanel(){panelEl.classList.remove('collapsed');document.body.classList.add('menu-open');document.getElementById('pLabel').textContent='СВЕРНУТЬ';}
+function closePanel(){panelEl.classList.add('collapsed');document.body.classList.remove('menu-open');document.getElementById('pLabel').textContent='УПРАВЛЕНИЕ';}
+document.getElementById('ptoggle').onclick=function(){audio();SFX.ui();if(panelEl.classList.contains('collapsed'))openPanel();else closePanel();};
+document.querySelectorAll('.tab').forEach(function(tb){
+  tb.onclick=function(){
+    audio();SFX.ui();
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
+    document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on');});
+    tb.classList.add('on');
+    document.getElementById('p-'+tb.dataset.t).classList.add('on');
+    openPanel();document.getElementById('pcontent').scrollTop=0;renderPanels();
+  };
+});
+var lastM=-1,lastE=-1,lastC=-1;
+function updateHUD(){
+  var b=biome(S.planet),m=Math.floor(S.money);
+  if(m!==lastM){document.getElementById('vM').textContent=fmt(m);lastM=m;}
+  var e=Math.floor(S.eco*10)/10;
+  if(e!==lastE){document.getElementById('vE').textContent=e.toFixed(1);lastE=e;}
+  if(S.workers.length!==lastC){document.getElementById('vC').textContent=S.workers.length;lastC=S.workers.length;}
+  document.getElementById('vPl').textContent=b.n+' #'+(S.planet+1);
+  document.getElementById('vTr').textContent=S.chopped+'/'+S.goal;
+  var cyc=chopMs()/1000+7;
+  document.getElementById('vRate').textContent='$'+fmt(S.workers.length&&freeTrees>0?logPrice()*S.workers.length/cyc:0)+'/с';
+  document.getElementById('pFill').style.width=Math.min(100,S.chopped/Math.max(1,S.goal)*100)+'%';
+  var r=document.getElementById('rush');
+  if(rushT>0){r.className='act';r.style.setProperty('--p','100%');document.getElementById('rushLb').textContent=Math.ceil(rushT)+'с';}
+  else if(rushCd>0){r.className='';r.style.setProperty('--p',(100-rushCd/RC*100).toFixed(1)+'%');document.getElementById('rushLb').textContent=Math.ceil(rushCd)+'с';}
+  else{r.className='ready';r.style.setProperty('--p','100%');document.getElementById('rushLb').textContent='РЫВОК';}
+}
 
-function renderBuildings() { document.getElementById('tab-buildings').innerHTML = `<div class="building"><div class="building-header"><span class="building-name">🏠 Дом</span><span class="building-count">x${state.houses.length}</span></div><div class="building-desc">Размести дом</div><button class="buy-btn ${placingHouse ? 'active' : ''}" id="houseBtn" ${state.money < getHouseCost() ? 'disabled' : ''} onclick="toggleHouseMode()">${placingHouse ? '👆 Тапни' : `Купить — $${formatNum(getHouseCost())}`}</button></div><div class="building"><div class="building-header"><span class="building-name">👷 Лесоруб</span><span class="building-count">x${state.workers.length}</span></div><div class="building-desc">Рубит деревья</div><button class="buy-btn" ${state.money < getWorkerCost() || state.houses.length === 0 ? 'disabled' : ''} onclick="hireWorker()">${state.houses.length === 0 ? 'Сначала дом' : `Нанять — $${formatNum(getWorkerCost())}`}</button></div><div class="building"><div class="building-header"><span class="building-name">🏚️ Ферма</span><span class="building-count">x${state.treeFarms.length}</span></div><div class="building-desc">+${getFarmEcoPerSec().toFixed(2)} эко/с 🐄</div><button class="buy-btn ${placingFarm ? 'active' : ''}" id="farmBtn" ${state.money < getFarmCost() ? 'disabled' : ''} onclick="toggleFarmMode()">${placingFarm ? '👆 Тапни' : `Купить — $${formatNum(getFarmCost())}`}</button></div><div class="building"><div class="building-header"><span class="building-name">🍺 Бар</span><span class="building-count">x${state.bars.length}</span></div><div class="building-desc">+${getHappinessBoost().toFixed(1)} счастья/с</div><button class="buy-btn ${placingBar ? 'active' : ''}" id="barBtn" ${state.money < getBarCost() ? 'disabled' : ''} onclick="toggleBarMode()">${placingBar ? '👆 Тапни' : `Купить — $${formatNum(getBarCost())}`}</button></div>`; document.getElementById('cancel-btn').classList.toggle('visible', placingHouse || placingFarm || placingBar); }
-
-function renderWorkers() { const container = document.getElementById('tab-workers'); if (state.workers.length === 0) { container.innerHTML = '<div style="text-align:center;color:#aaa;padding:20px">Нет лесорубов</div>'; return; } const maxStam = getMaxStamina(); container.innerHTML = state.workers.map((w, i) => `<div class="worker-card"><div class="worker-header"><span class="worker-name">👷 ${w.name}</span><span class="worker-status">${getStatusText(w)}</span></div><div class="stat-bar-container"><div class="stat-bar-label"><span>⚡ Стамина</span><span>${Math.floor(w.stamina)}/${maxStam}</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${(w.stamina/maxStam)*100}%;background:${w.stamina > maxStam*0.6 ? '#4CAF50' : w.stamina > maxStam*0.3 ? '#ff9800' : '#f44336'}"></div></div></div><div class="stat-bar-container"><div class="stat-bar-label"><span>😊 Счастье</span><span>${Math.floor(w.happiness)}%</span></div><div class="stat-bar"><div class="stat-bar-fill" style="width:${w.happiness}%;background:${w.happiness > 60 ? '#4CAF50' : w.happiness > 30 ? '#ffeb3b' : '#f44336'}"></div></div></div><div class="stat-line">🪓 Срублено: <b>${w.totalChopped}</b></div><button class="fire-btn" onclick="fireWorker(${i})">👋 Уволить (+$${formatNum(getWorkerCost() * 0.5)})</button></div>`).join(''); }
-
-function renderUpgrades() { const container = document.getElementById('tab-upgrades'); container.innerHTML = ''; for (const key in UPGRADES) { const u = UPGRADES[key], cost = getUpgradeCost(key), lvl = state.upgrades[key] || 0, maxed = lvl >= u.maxLevel; const div = document.createElement('div'); div.className = 'upgrade'; div.innerHTML = `<div class="upgrade-info"><div class="upgrade-name">${u.name}</div><div class="upgrade-desc">${u.desc}</div><div class="upgrade-level">Ур. ${lvl}/${u.maxLevel}</div></div><button class="upgrade-btn ${maxed ? 'maxed' : ''}" onclick="buyUpgrade('${key}')" ${maxed || state.money < cost ? 'disabled' : ''}>${maxed ? 'МАКС' : '$' + formatNum(cost)}</button>`; container.appendChild(div); } }
-
-function renderLegacy() {
-    const container = document.getElementById('tab-legacy');
-    if (state.prestigeCount < 1) {
-        container.innerHTML = '<div class="legacy-locked">🔒 Открывается после первого престижа<br><br>Соверши ♻️ престиж чтобы разблокировать наследие предков</div>';
-        return;
+var pointers={},dragging=false,moved=false,downX=0,downY=0,downT=0,pinch=0,idleT=0,lastPointer=null;
+cv.addEventListener('pointerdown',function(e){
+  audio();
+  if(actx&&actx.state==='suspended'){try{actx.resume();}catch(err){}}
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  var ids=Object.keys(pointers);
+  if(ids.length===1){dragging=true;moved=false;downX=e.clientX;downY=e.clientY;downT=performance.now();cv.classList.add('drag');}
+  else if(ids.length===2){
+    pinch=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y);
+    if(pinch<3)pinch=0;
+    dragging=false;
+  }
+  idleT=0;
+});
+cv.addEventListener('pointermove',function(e){
+  lastPointer=[e.clientX,e.clientY];
+  if(!pointers[e.pointerId])return;
+  var p=pointers[e.pointerId],dx=e.clientX-p.x,dy=e.clientY-p.y;
+  p.x=e.clientX;p.y=e.clientY;
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+    var d=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y);
+    if(pinch>3&&d>3){
+      var ratio=pinch/d;
+      if(isFinite(ratio)&&ratio>0)cam.td=clamp(cam.td*ratio,PR()*1.6,PR()*6);
     }
-    let html = '<div class="legacy-section"><div class="legacy-title">🌟 НАСЛЕДИЕ (бесконечные улучшения)</div><div style="font-size:10px;color:#aaa;text-align:center;margin-bottom:8px">Эффект растёт медленнее с каждым уровнем</div>';
-    for (const key in LEGACY_UPGRADES) {
-        const u = LEGACY_UPGRADES[key];
-        const level = state.legacy[key] || 0;
-        const cost = getLegacyCost(key);
-        const currentEffect = getLegacyEffect(key);
-        const nextEffect = getLegacyEffectNext(key);
-        html += `<div class="upgrade"><div class="upgrade-info"><div class="upgrade-name">${u.name}</div><div class="upgrade-desc">${u.desc}</div><div class="upgrade-level">Ур. ${level} | Эффект: +${currentEffect.toFixed(2)} | След.: +${nextEffect.toFixed(2)}</div></div><button class="upgrade-btn" onclick="buyLegacy('${key}')" ${state.money < cost ? 'disabled' : ''}>$${formatNum(cost)}</button></div>`;
+    pinch=d>3?d:0;moved=true;
+  }else if(dragging){
+    if(Math.abs(e.clientX-downX)>7||Math.abs(e.clientY-downY)>7)moved=true;
+    cam.tth-=dx*.0062;
+    cam.tph=clamp(cam.tph-dy*.0052,.2,Math.PI-.2);
+  }
+  idleT=0;
+});
+function pup(e){
+  delete pointers[e.pointerId];
+  var ids=Object.keys(pointers);
+  if(ids.length<2)pinch=0;
+  if(ids.length===0){
+    cv.classList.remove('drag');
+    if(dragging&&!moved&&performance.now()-downT<430&&placing)tryPlace(e.clientX,e.clientY);
+    dragging=false;
+  }
+}
+cv.addEventListener('pointerup',pup);
+cv.addEventListener('pointercancel',pup);
+cv.addEventListener('wheel',function(e){
+  e.preventDefault();
+  cam.td=clamp(cam.td*(e.deltaY>0?1.1:.9),PR()*1.6,PR()*6);
+  idleT=0;
+},{passive:false});
+cv.addEventListener('contextmenu',function(e){e.preventDefault();});
+document.getElementById('zIn').onclick=function(){audio();SFX.ui();cam.td=Math.max(PR()*1.6,cam.td*.82);idleT=0;};
+document.getElementById('zOut').onclick=function(){audio();SFX.ui();cam.td=Math.min(PR()*6,cam.td*1.22);idleT=0;};
+document.getElementById('zHome').onclick=function(){audio();SFX.ui();var h=S.houses[0];if(h){cam.tth=h.t;cam.tph=clamp(h.p,.22,Math.PI-.22);}cam.td=PR()*2.6;idleT=0;};
+document.getElementById('bRestart').onclick=function(){audio();restartRun();};
+document.getElementById('cancel').onclick=function(){cancelPlace();SFX.ui();};
+document.getElementById('rush').onclick=function(){audio();doRush();};
+document.getElementById('bSnd').onclick=function(){
+  audio();muted=!muted;
+  if(master)master.gain.value=muted?0:.5;
+  this.textContent=muted?'🔇':'🔊';
+  this.classList.toggle('off',muted);
+  if(!muted)SFX.ui();
+};
+document.getElementById('bSpd').onclick=function(){
+  audio();SFX.ui();
+  speedIdx=(speedIdx+1)%SPD.length;
+  document.getElementById('vSpd').textContent='x'+SPD[speedIdx];
+  toast('Скорость игры ×'+SPD[speedIdx],'#3b9dff');
+};
+addEventListener('keydown',function(e){
+  if(e.target===cIn)return;
+  if(e.key===' '){e.preventDefault();audio();doRush();}
+  else if(e.key==='+'||e.key==='=')cam.td=Math.max(PR()*1.6,cam.td*.88);
+  else if(e.key==='-')cam.td=Math.min(PR()*6,cam.td*1.14);
+  else if(e.key==='Escape'){cancelPlace();closeCheat();}
+});
+addEventListener('resize',resize);
+addEventListener('visibilitychange',function(){if(document.hidden)save();});
+addEventListener('beforeunload',save);
+
+var last=performance.now(),uiAcc=0,saveAcc=0,evAcc=0,running=false;
+function tick(now){
+  var raw=clamp((now-last)/1000,0,.05);last=now;
+  var dt=raw*SPD[speedIdx];
+  idleT+=raw;
+  if(!dragging&&idleT>4)cam.tth+=raw*.05;
+  healCam();
+  cam.th+=(cam.tth-cam.th)*Math.min(1,raw*9);
+  cam.ph+=(cam.tph-cam.ph)*Math.min(1,raw*9);
+  cam.d+=(cam.td-cam.d)*Math.min(1,raw*6);
+  healCam();
+  S.planetTime+=dt;
+  if(rushT>0){rushT-=dt;if(rushT<=0){rushT=0;toast('Рывок закончился','#ffb020');}}
+  else if(rushCd>0)rushCd=Math.max(0,rushCd-dt);
+  ['price','speed'].forEach(function(k){
+    if(S.buffT[k]>0){S.buffT[k]-=dt;if(S.buffT[k]<=0){S.buff[k]=1;S.buffT[k]=0;}}
+  });
+  S.eco+=ecoRate()*dt;
+  cleanRes();stepWorkers(dt);stepCows(dt);stepFx(raw);
+  for(var h=0;h<S.houses.length;h++){
+    var ho=S.houses[h];ho.sm-=dt;
+    if(ho.sm<=0){ho.sm=.45+Math.random()*.5;puff(surfPoint(ho,52));}
+  }
+  if(freeTrees<=0&&S.chopped<S.goal)S.chopped=S.goal;
+  if(S.chopped>=S.goal&&S.goal>0)nextPlanet();
+  evAcc+=dt;
+  if(evAcc>34){
+    evAcc=0;
+    if(Math.random()<.62){
+      var ev=EVENTS[(Math.random()*EVENTS.length)|0];
+      ev.f(S);toast(ev.n+' — '+ev.d,ev.c);
+      if(ev.c==='#ff3b5c')SFX.bad();else SFX.coin();
     }
-    html += '</div>';
-    container.innerHTML = html;
-}
-
-function renderPrestige() {
-    const cur = getPrestigeMultiplier(state.ecoPoints);
-    document.getElementById('tab-prestige').innerHTML = `<div class="building"><div class="building-name" style="font-size:15px;color:#ffd700">♻️ Престиж</div><div class="building-desc">Сбрось прогресс за множитель</div><div class="stat-line">Множитель: <b>x${state.prestigeMultiplier.toFixed(3)}</b></div><div class="stat-line">Эко: <b>${state.ecoPoints.toFixed(1)}</b></div><div class="stat-line">Потенциал: <b>x${cur.toFixed(3)}</b></div><div class="stat-line">Престижей: <b>${state.prestigeCount}</b></div><button class="buy-btn prestige-btn" ${state.ecoPoints < 100 ? 'disabled' : ''} onclick="doPrestige()">♻️ Престиж (нужно 100 эко)</button><div style="margin-top:8px;font-size:10px;color:#aaa">💡 100 эко = +6% | 1000 = +20% | 10000 = +40%</div></div><div class="building"><div class="building-name">📊 Статистика</div><div class="stat-line">Срублено: <b>${formatNum(state.totalWood)}</b></div><div class="stat-line">Доход: <b>$${formatNum(getIncomePerSec())}/с</b></div><div class="stat-line">Эко: <b>${(getFarmEcoPerSec() * state.treeFarms.length).toFixed(2)}/с</b></div><div class="stat-line">Достижения: <b>${state.achievements.length}/${ACHIEVEMENTS.length}</b></div></div><div class="building"><div class="building-name">💾 Сохранение</div><button class="buy-btn" onclick="saveGame()">Сохранить</button><button class="buy-btn" onclick="if(confirm('Сбросить всё?')){localStorage.removeItem('forestTycoon');location.reload();}" style="background:#f44336;margin-top:5px">🗑 Сброс</button></div>`;
-}
-
-function doPrestige() {
-    if (state.ecoPoints < 100) return;
-    const newMult = getPrestigeMultiplier(state.ecoPoints);
-    if (!confirm(`Получить x${newMult.toFixed(3)} и сбросить прогресс? Наследие сохранится!`)) return;
-    state.prestigeMultiplier = newMult; state.prestigeCount++;
-    state.money = 250; state.ecoPoints = 0;
-    state.workers = []; state.houses = []; state.treeFarms = []; state.bars = [];
-    state.workerCount = 0; state.houseCount = 0; state.farmCount = 0; state.barCount = 0;
-    state.planet = 0; state.maxTrees = 50; state.treesChoppedThisPlanet = 0;
-    state.upgrades = { chopSpeed: 0, walkSpeed: 0, logPrice: 0, workerDiscount: 0, houseDiscount: 0, ecoYield: 0, staminaRegen: 0, happinessBoost: 0 };
-    state.usedNames = []; state.recentChops = 0; state.recentChopsTimer = 0;
-    // НАСЛЕДИЕ СОХРАНЯЕТСЯ!
-    generateTrees();
-    showEvent('♻️ Престиж! x' + state.prestigeMultiplier.toFixed(3), '#9c27b0');
-    updateUI();
-}
-
-function renderAchievements() { document.getElementById('tab-achievements').innerHTML = ACHIEVEMENTS.map(ach => { const unlocked = state.achievements.includes(ach.id); return `<div class="achievement ${unlocked ? 'unlocked' : ''}"><div class="achievement-icon">${ach.icon}</div><div class="achievement-info"><div class="achievement-name">${ach.name}</div><div class="achievement-desc">${ach.desc}</div></div>${unlocked ? '<div style="color:#ffd700">✓</div>' : '<div style="color:#666">🔒</div>'}</div>`; }).join(''); }
-
-function getIncomePerSec() { if (state.workers.length === 0 || state.trees.length === 0) return 0; return (state.workers.length / ((getChopTime() + 2000) / 1000)) * getLogPrice() * state.prestigeMultiplier * state.eventBonus.wood; }
-
-function updateUI() { document.getElementById('res-money').textContent = formatNum(state.money); document.getElementById('res-eco').textContent = state.ecoPoints.toFixed(1); document.getElementById('planet-name').textContent = BIOMES[state.planet].name; document.getElementById('trees-chopped').textContent = state.treesChoppedThisPlanet; document.getElementById('trees-total').textContent = state.maxTrees; document.getElementById('income').textContent = '$' + formatNum(getIncomePerSec()) + '/с'; document.getElementById('eco-income').textContent = (getFarmEcoPerSec() * state.treeFarms.length).toFixed(2) + '/с'; const progress = Math.min(100, (state.treesChoppedThisPlanet / state.maxTrees) * 100); document.getElementById('planet-progress').style.width = progress + '%'; renderBuildings(); renderWorkers(); renderUpgrades(); renderLegacy(); renderPrestige(); renderAchievements(); }
-
-document.querySelectorAll('.tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); tab.classList.add('active'); document.getElementById('tab-' + tab.dataset.tab).classList.add('active'); }); });
-
-function saveGame() { state.lastSave = Date.now(); localStorage.setItem('forestTycoon', JSON.stringify(state)); }
-
-function loadGame() {
-    const saved = localStorage.getItem('forestTycoon');
-    if (saved) {
-        try {
-            const loaded = JSON.parse(saved);
-            state = { ...DEFAULT_STATE, ...loaded,
-                upgrades: { ...DEFAULT_STATE.upgrades, ...(loaded.upgrades || {}) },
-                legacy: { ...DEFAULT_STATE.legacy, ...(loaded.legacy || {}) },
-                eventBonus: { ...DEFAULT_STATE.eventBonus, ...(loaded.eventBonus || {}) },
-                houses: Array.isArray(loaded.houses) ? loaded.houses : [],
-                treeFarms: Array.isArray(loaded.treeFarms) ? loaded.treeFarms : [],
-                bars: Array.isArray(loaded.bars) ? loaded.bars : [],
-                trees: Array.isArray(loaded.trees) ? loaded.trees : [],
-                workers: Array.isArray(loaded.workers) ? loaded.workers : [],
-                achievements: Array.isArray(loaded.achievements) ? loaded.achievements : [],
-                usedNames: Array.isArray(loaded.usedNames) ? loaded.usedNames : []
-            };
-            const offlineSec = Math.min((Date.now() - state.lastSave) / 1000, 86400 * 7);
-            if (offlineSec > 10) {
-                // УМНЫЙ ОФФЛАЙН: лесорубы чередуют работу и отдых
-                const maxStam = getMaxStamina();
-                state.workers.forEach(w => {
-                    let simStamina = w.stamina || 50;
-                    let simHappiness = w.happiness || 80;
-                    let workedSec = 0;
-                    let restedSec = 0;
-                    const totalSec = offlineSec;
-                    let t = 0;
-                    const step = 10; // симулируем шагами по 10 сек
-                    while (t < totalSec) {
-                        if (simStamina < maxStam * 0.15) {
-                            // Отдых
-                            simStamina = Math.min(maxStam, simStamina + getStaminaRegen() * step / 1000 * 1000);
-                            simHappiness = Math.min(100, simHappiness + 1 * step);
-                            restedSec += step;
-                        } else if (state.trees.length > 0 || state.treesChoppedThisPlanet < state.maxTrees) {
-                            // Работа
-                            simStamina = Math.max(0, simStamina - 0.3 * step);
-                            simHappiness = Math.max(0, simHappiness - 0.05 * step * 60 / 1000 * 1000);
-                            workedSec += step;
-                        } else {
-                            restedSec += step;
-                        }
-                        t += step;
-                    }
-                    w.stamina = Math.max(0, Math.min(maxStam, simStamina));
-                    w.happiness = Math.max(0, Math.min(100, simHappiness));
-                });
-                
-                const income = getIncomePerSec();
-                const ecoIncome = getFarmEcoPerSec() * state.treeFarms.length;
-                // Доход только за время работы (примерно)
-                const workRatio = state.workers.length > 0 ? 0.6 : 0;
-                state.money += income * offlineSec * workRatio * 0.5;
-                state.ecoPoints += ecoIncome * offlineSec * 0.5;
-                if (income > 0 || ecoIncome > 0) setTimeout(() => showEvent(`💤 Оффлайн ${Math.floor(offlineSec/3600)}ч: +$${formatNum(income * offlineSec * workRatio * 0.5)} +${(ecoIncome * offlineSec * 0.5).toFixed(1)}🌾`, '#2196F3'), 500);
-            }
-        } catch(e) { console.error('Load error', e); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+  }
+  for(var a=0;a<ACH.length;a++){
+    if(S.ach.indexOf(ACH[a].id)<0&&ACH[a].f(S)){
+      S.ach.push(ACH[a].id);
+      toast('🏆 '+ACH[a].n,'linear-gradient(135deg,#ffd447,#a855f7)');
+      SFX.ach();
     }
-    normalizeState(); generateTrees();
-    state.lastTick = performance.now();
+  }
+  uiAcc+=raw;if(uiAcc>.3){uiAcc=0;updateHUD();renderPanels();}
+  saveAcc+=raw;if(saveAcc>20){saveAcc=0;save();}
+}
+function frame(now){
+  if(!running)return;
+  requestAnimationFrame(frame);
+  try{tick(now);}catch(e){showErr(e);}
+  try{render(now);}catch(e){showErr(e);}
 }
 
-let lastUIRender = 0;
-function gameLoop(now) { const dt = Math.min(now - state.lastTick, 100); update(dt); draw(); if (now - lastUIRender > 500) { updateUI(); lastUIRender = now; } requestAnimationFrame(gameLoop); }
-
-setInterval(saveGame, 30000);
-loadGame(); updateUI(); requestAnimationFrame(gameLoop);
+function boot(){
+  resize();
+  var had=load();
+  sanitize();
+  buildStars();
+  if(!had){cam.tth=.72;cam.tph=1.0;cam.td=PR()*3;cam.th=cam.tth;cam.ph=cam.tph;cam.d=cam.td;}
+  else offline();
+  healCam();updateCam();
+  rebuildStatic();
+  renderPanels(true);updateHUD();
+  render(performance.now());
+  running=true;last=performance.now();
+  requestAnimationFrame(frame);
+  killBoot();
+  setTimeout(function(){toast('Планета плотная — дальние объекты скрыты','linear-gradient(135deg,#8fd94f,#35e0d0)');},600);
+  setTimeout(function(){toast('⚡ РЫВОК (или пробел) ускоряет всю бригаду','linear-gradient(135deg,#ff6b2c,#ffd447)');},4000);
+}
+try{boot();}catch(e){showErr(e);killBoot();}
+})();
 </script>
 </body>
 </html>
