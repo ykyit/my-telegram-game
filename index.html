@@ -397,23 +397,39 @@ var BIOMES=[
  {n:'Океан',lo:'#0f3049',mid:'#2a6c96',hi:'#8ad6f0',leaf:['#1a6a4a','#2a8a5a','#48b07a'],leaf2:'#6fd8a0',trunk:'#5a6a5a',rim:'#4fb07a',fog:'#072030'}
 ];
 
-/* ИСПРАВЛЕНИЕ: бесконечный рост планет с прогрессивным увеличением */
+/* ИСПРАВЛЕНИЕ: бесконечная прогрессия планет */
 function biome(p){
   var b=BIOMES[p%8],tier=Math.floor(p/8);
   
-  // Бесконечная генерация названий
+  // Названия планет
   var name;
   if(tier===0) name=b.n;
   else if(tier<=9) name=b.n+' '+['II','III','IV','V','VI','VII','VIII','IX','X'][tier-1];
-  else name=b.n+' ·'+(tier+1);
+  else if(tier<100) name=b.n+' ·'+(tier+1);
+  else if(tier<1000) name=b.n+' ✦'+(tier+1);
+  else name=b.n+' ★'+(tier+1);
   
-  // Плавный рост радиуса (замедляется на больших p для стабильности)
+  // Радиус растёт медленно
   var R=300+Math.sqrt(p+1)*35;
   
-  // Количество деревьев растёт, но с разумным лимитом для производительности
-  var count=p===0?40:Math.min(40+p*12, 180);
+  // Количество деревьев: экспоненциальный рост
+  // p=0: 40, p=10: 1000, p=100: 1M, p=1000: 1B
+  var logTrees;
+  if(p<=10){
+    logTrees=1.602 + (3-1.602)*(p/10); // log10(40)=1.602, log10(1000)=3
+  } else if(p<=100){
+    logTrees=3 + (6-3)*((p-10)/90); // log10(1000)=3, log10(1M)=6
+  } else if(p<=1000){
+    logTrees=6 + (9-6)*((p-100)/900); // log10(1M)=6, log10(1B)=9
+  } else {
+    logTrees=9 + 3*((p-1000)/9000); // продолжается рост
+  }
+  var totalTrees=Math.floor(Math.pow(10,logTrees));
   
-  // Прогрессивное увеличение бонусов
+  // Реальное количество деревьев для рендеринга (лимит производительности)
+  var renderTrees=Math.min(totalTrees, 2000);
+  
+  // Бонусы растут с планетой
   var mult=1+p*0.42;
   var ecoB=22+p*11;
   var cashB=420*(p+1);
@@ -422,7 +438,7 @@ function biome(p){
     lo:C(b.lo),mid:C(b.mid),hi:C(b.hi),
     leaf:[C(b.leaf[0]),C(b.leaf[1]),C(b.leaf[2])],leaf2:C(b.leaf2),trunk:C(b.trunk),
     rim:C(b.rim),fog:C(b.fog),
-    R:R,count:count,
+    R:R,count:renderTrees,totalTrees:totalTrees,
     mult:mult,ecoB:ecoB,cashB:cashB};
 }
 
@@ -458,8 +474,9 @@ var ACH=[
  {id:'w10',i:'👥',n:'Бригадир',d:'10 лесорубов',f:function(s){return s.workers.length>=10;}},
  {id:'p1',i:'♻',n:'Перерождение',d:'Первый престиж',f:function(s){return s.prestiges>=1;}},
  {id:'p5',i:'🌌',n:'Вечный странник',d:'5 престижей',f:function(s){return s.prestiges>=5;}},
- {id:'pl5',i:'🚀',n:'Исследователь',d:'5-я планета',f:function(s){return s.planet>=4;}},
- {id:'pl20',i:'🌠',n:'Галактический магнат',d:'20-я планета',f:function(s){return s.planet>=19;}},
+ {id:'pl10',i:'🚀',n:'Исследователь',d:'10-я планета',f:function(s){return s.planet>=9;}},
+ {id:'pl100',i:'🌠',n:'Галактический магнат',d:'100-я планета',f:function(s){return s.planet>=99;}},
+ {id:'pl1000',i:'✨',n:'Космический император',d:'1000-я планета',f:function(s){return s.planet>=999;}},
  {id:'r10',i:'⚡',n:'Рывок!',d:'10 рывков',f:function(s){return s.rushes>=10;}},
  {id:'leg',i:'🌟',n:'Наследник',d:'Купить наследие',f:function(s){for(var k in s.legacy)if(s.legacy[k]>0)return true;return false;}}
 ];
@@ -486,7 +503,7 @@ var DEF={money:250,eco:0,planet:0,totalWood:0,chopped:0,goal:0,
  ach:[],prestiges:0,pMult:1,rushes:0,used:[],
  buff:{price:1,speed:1},buffT:{price:0,speed:0},planetTime:0,saved:Date.now(),detail:1};
 var S=JSON.parse(JSON.stringify(DEF));
-var KEY='forestTycoonLE_v20',freeTrees=0,dirtyStatic=true;
+var KEY='forestTycoonLE_v21',freeTrees=0,dirtyStatic=true;
 var placing=null,rushT=0,rushCd=0,RD=8,RC=45,speedIdx=0,SPD=[1,2,3];
 
 function DET(){return S.detail?1:0;}
@@ -693,7 +710,8 @@ function plantTrees(){
       v:(Math.random()*3)|0,spin:Math.random()*6.283,vs:0,vc:0};
     syncTP(t);S.trees.push(t);freeTrees++;
   }
-  S.goal=S.trees.length;S.chopped=0;
+  S.goal=b.totalTrees; // общее количество деревьев (включая виртуальные)
+  S.chopped=0;
   S.rocks=[];
   for(var r=0;r<22;r++)S.rocks.push({d:dirOf(Math.random()*6.283,Math.acos(2*Math.random()-1)),s:.6+Math.random()*1.4,spin:Math.random()*6.283});
   dirtyStatic=true;
@@ -1516,16 +1534,16 @@ function stepFx(dt){
   }
 }
 
-/* ИСПРАВЛЕНИЕ: бесконечный рост планет с прогрессивным увеличением */
+/* ИСПРАВЛЕНИЕ: бесконечная прогрессия планет */
 function nextPlanet(){
-  var fast=S.planetTime<75,bonus=Math.floor(biome(S.planet).cashB*(fast?1.5:1));
+  var b=biome(S.planet);
+  var fast=S.planetTime<75,bonus=Math.floor(b.cashB*(fast?1.5:1));
   S.planet++;S.planetTime=0;
   var nb=biome(S.planet);
   S.money+=bonus;S.eco+=nb.ecoB;
   S.buff={price:1,speed:1};S.buffT={price:0,speed:0};
   S.workers.forEach(function(w){w.state='idle';w.target=null;w.home=null;w.bar=null;w.prog=0;w.wait=0;});
-  plantTrees();
-  cam.td=nb.R*3;
+  plantTrees();cam.td=nb.R*3;
   flash();SFX.warp();
   toast('🚀 '+nb.n+' #'+(S.planet+1)+' · +$'+fmt(bonus)+' +'+nb.ecoB+' эко'+(fast?' ⚡×1.5':''),'linear-gradient(135deg,#8fd94f,#35e0d0)');
   pulse('chM');pulse('chE');
@@ -1716,7 +1734,8 @@ function sanitize(){
     S.rocks=[];
     for(var r=0;r<22;r++)S.rocks.push({d:dirOf(Math.random()*6.283,Math.acos(2*Math.random()-1)),s:.6+Math.random()*1.4,spin:Math.random()*6.283});
   }
-  S.goal=S.trees.length;S.chopped=clamp(S.chopped,0,S.goal);
+  S.goal=biome(S.planet).totalTrees;
+  S.chopped=clamp(S.chopped,0,S.goal);
   cam.td=PR()*3;cam.d=cam.td;dirtyStatic=true;
 }
 function offline(){
@@ -1802,6 +1821,7 @@ function renderPanels(force){
       '<div class="stat-l"><span>Всего срублено</span><b>'+fmt(S.totalWood)+'</b></div>'+
       '<div class="stat-l"><span>Планета</span><b>#'+(S.planet+1)+'</b></div>'+
       '<div class="stat-l"><span>Рывков</span><b>'+S.rushes+'</b></div>'+
+      '<div class="stat-l"><span>Деревьев на планете</span><b>'+fmt(biome(S.planet).totalTrees)+'</b></div>'+
       '<div class="stat-l"><span>Детализация</span><b>'+(S.detail?'Высокая':'Экономная')+'</b></div>'+
       '<button class="btn ghost" data-a="detail">'+(S.detail?'ВКЛЮЧИТЬ ЭКОМНУЮ (БЫСТРЕЕ)':'ВКЛЮЧИТЬ ВЫСОКУЮ')+'</button>'+
       '<button class="btn save" data-a="save">СОХРАНИТЬ</button>'+
@@ -1867,7 +1887,7 @@ function updateHUD(){
   if(e!==lastE){document.getElementById('vE').textContent=e.toFixed(1);lastE=e;}
   if(S.workers.length!==lastC){document.getElementById('vC').textContent=S.workers.length;lastC=S.workers.length;}
   document.getElementById('vPl').textContent=b.n+' #'+(S.planet+1);
-  document.getElementById('vTr').textContent=S.chopped+'/'+S.goal;
+  document.getElementById('vTr').textContent=fmt(S.chopped)+'/'+fmt(S.goal);
   var cyc=chopMs()/1000+7;
   document.getElementById('vRate').textContent='$'+fmt(S.workers.length&&freeTrees>0?logPrice()*S.workers.length/cyc:0)+'/с';
   document.getElementById('pFill').style.width=Math.min(100,S.chopped/Math.max(1,S.goal)*100)+'%';
@@ -2025,7 +2045,7 @@ function boot(){
   running=true;last=performance.now();
   requestAnimationFrame(frame);
   killBoot();
-  setTimeout(function(){toast('Планеты растут бесконечно!','linear-gradient(135deg,#8fd94f,#35e0d0)');},600);
+  setTimeout(function(){toast('Планеты растут бесконечно: 10→1K, 100→1M, 1000→1B деревьев','linear-gradient(135deg,#8fd94f,#35e0d0)');},600);
   setTimeout(function(){toast('⚡ РЫВОК (или пробел) ускоряет всю бригаду','linear-gradient(135deg,#ff6b2c,#ffd447)');},4000);
 }
 try{boot();}catch(e){showErr(e);killBoot();}
